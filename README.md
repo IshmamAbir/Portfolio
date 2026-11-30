@@ -41,7 +41,6 @@ The portfolio data is currently managed in `src/data/portfolio.data.js`. This mo
 │ │ ├── css/
 │ │ ├── fonts/
 │ │ ├── images/
-│ │ └── scss/
 │ ├── components/
 │ │ ├── AppBlog.vue
 │ │ ├── AppContact.vue
@@ -49,7 +48,6 @@ The portfolio data is currently managed in `src/data/portfolio.data.js`. This mo
 │ │ ├── AppFooter.vue
 │ │ ├── AppHeader.vue
 │ │ ├── AppJobExperience.vue
-│ │ ├── AppPortfolio.vue
 │ │ ├── AppProjects.vue
 │ │ ├── AppSkillsCertificationAchievements.vue
 │ │ ├── AppSlider.vue
@@ -57,8 +55,6 @@ The portfolio data is currently managed in `src/data/portfolio.data.js`. This mo
 │ │ └── ProjectPopup.vue
 │ ├── data/
 │ │ └── portfolio.data.js
-│ ├── enums/
-│ │ └── project-type.js
 │ ├── includes/
 │ │ └── i18n.js
 │ ├── locales/
@@ -75,7 +71,6 @@ The portfolio data is currently managed in `src/data/portfolio.data.js`. This mo
 │ │ └── User.model.js
 │ ├── plugins/
 │ │ ├── vuetify.js
-│ │ └── webfontloader.js
 │ ├── router/
 │ │ └── index.js
 │ ├── services/
@@ -131,11 +126,15 @@ The page will reload if you make edits. You will also see any lint errors in the
 
 ### `npm run build`
 
-Builds the app for production to the `dist` folder. It correctly bundles Vue in production mode and optimizes the build for the best performance.
+Builds the app for production to the `dist` folder and copies `files/`, including images and the CV, into the build.
 
 ### `npm run serve` or `npm run preview`
 
 Serves the production build locally. This is a good way to check if the production build is working correctly before deploying.
+
+### `npm test`
+
+Checks article request parameters and HTTP/network error handling using Node's built-in test runner.
 
 ### `npm run lint`
 
@@ -156,7 +155,6 @@ This project uses the following key libraries:
 - **Vue Router:** The official router for Vue.js.
 - **Pinia:** The official state management library for Vue.js.
 - **Vuetify:** A Vue UI Library with beautifully handcrafted Material Components.
-- **Axios:** A promise-based HTTP client for the browser and node.js.
 - **vue-i18n:** Internationalization plugin for Vue.js.
 - **ESLint:** A tool for identifying and reporting on patterns found in ECMAScript/JavaScript code.
 

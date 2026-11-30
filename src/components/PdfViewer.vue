@@ -1,4 +1,3 @@
-<!-- Dont enter any 'filePath' property if the pdf is in the src root folder  -->
 <template>
   <v-dialog
     scrollable
@@ -23,26 +22,16 @@
             size="x-small"
             icon
           >
-            <span v-if="!fullscreen">
-              <v-icon size="x-large" color="#093d86">mdi-fullscreen</v-icon>
-              <v-tooltip
-                :open-delay="tooltipOpenDelay"
-                activator="parent"
-                location="bottom"
-              >
-                {{ $t("common.open_fullscreen") }}
-              </v-tooltip>
-            </span>
-            <span v-else>
+            <span>
               <v-icon size="x-large" color="#093d86">
-                mdi-fullscreen-exit
+                {{ fullscreen ? "mdi-fullscreen-exit" : "mdi-fullscreen" }}
               </v-icon>
               <v-tooltip
                 :open-delay="tooltipOpenDelay"
                 activator="parent"
                 location="bottom"
               >
-                {{ $t("common.close_fullscreen") }}
+                {{ $t(fullscreen ? "common.close_fullscreen" : "common.open_fullscreen") }}
               </v-tooltip>
             </span>
           </v-btn>
@@ -73,20 +62,10 @@
               : 'height: 75dvh'
           "
           page-scale="page-fit"
-          :pdf="pdfPath == null ? '../src/' + pdfName : pdfPath"
+          :pdf="pdfPath"
           :page-number="1"
-          :config="configValue"
-          @open="openHandler"
-        >
-          <template #toolbar-right-prepend>
-            <button
-              v-show="downloadButtonShow"
-              class="toolbarButton print hiddenMediumView vue-pdf-app-icon print-button"
-              :title="$t('common.print')"
-              @click.prevent="printPdf"
-            />
-          </template>
-        </vue-pdf-app>
+          :config="config"
+        />
       </v-card-text>
     </v-card>
   </v-dialog>
@@ -112,13 +91,6 @@ export default {
       type: String,
     },
     /**
-     * ファイル名
-     */
-    pdfName: {
-      required: true,
-      type: String,
-    },
-    /**
      * タイトルの横のアイコン
      */
     icon: {
@@ -138,11 +110,6 @@ export default {
       required: false,
       default: false,
     },
-    downloadButtonShow: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   emits: ["update:modelValue"],
   data() {
@@ -152,30 +119,20 @@ export default {
       width: "1150px",
       fullscreen: false,
       config: {
-        // secondaryToolbar: false,
         secondaryToolbar: {
-          secondaryPresentationMode: true,
           secondaryOpenFile: false,
           secondaryPrint: false,
           secondaryDownload: false,
           secondaryViewBookmark: false,
-          firstPage: true,
-          lastPage: true,
-          pageRotateCw: true,
-          pageRotateCcw: true,
-          cursorSelectTool: true,
-          cursorHandTool: true,
           scrollVertical: false,
           scrollHorizontal: false,
           scrollWrapped: false,
           spreadNone: false,
           spreadOdd: false,
           spreadEven: false,
-          documentProperties: true,
         },
         toolbar: {
           toolbarViewerRight: {
-            presentationMode: true,
             openFile: false,
             print: false,
             download: false,
@@ -194,51 +151,12 @@ export default {
         this.$emit("update:modelValue", value);
       },
     },
-    configValue() {
-      var config = this.config;
-      if (this.downloadButtonShow) {
-        config.toolbar.toolbarViewerRight.download = true;
-        // config.toolbar.toolbarViewerRight.print = true
-      }
-      return config;
-    },
   },
   mounted() {
     this.mobileView =
       /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
         navigator.userAgent
       );
-    console.log(this.pdfPath);
-  },
-  methods: {
-    pagesRendered(pdfApp) {
-      console.log(">> pagesRendered -> ", pdfApp);
-      window._pdfApp = pdfApp;
-    },
-    openHandler(pdfApp) {
-      window._pdfApp = pdfApp;
-    },
-
-    async printPdf() {
-      console.log("printPdf clicked", this.pdfPath);
-
-      if (this.pdfPath) {
-        // var classes = this.$refs.pdfElement.classList.remove('v-overlay-scroll-blocked')
-        // console.log('>> classList => ', classes)
-        // var test = document.getElementById(pdfPrintId)
-        var elm = document.getElementsByClassName(
-          "v-overlay-scroll-blocked"
-        )[0];
-        console.log(">> elm => ", elm);
-        if (
-          elm.classList &&
-          elm.classList.contains("v-overlay-scroll-blocked")
-        ) {
-          elm.classList.remove("v-overlay-scroll-blocked");
-        }
-        window.print();
-      }
-    },
   },
 };
 </script>
