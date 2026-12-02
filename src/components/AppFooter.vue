@@ -9,7 +9,7 @@
         <a v-if="user" :href="'mailto:' + user.email">{{ $t("contact.email") }}</a>
         <a v-for="social in professionalSocials" :key="social.title" :href="social.url" target="_blank" rel="noopener noreferrer">{{ social.title }}</a>
         <button @click="$emit('open-cv', $event.currentTarget)">{{ $t("ui.view_cv") }}</button>
-        <a href="#home">{{ $t("ui.back_to_top") }}</a>
+        <router-link :to="backToTop">{{ $t("ui.back_to_top") }}</router-link>
       </nav>
     </div>
   </footer>
@@ -25,6 +25,11 @@ export default {
   computed: {
     ...mapState(useUserStore, ["user"]),
     professionalSocials() { return this.socials.filter(item => ["GitHub", "LinkedIn"].includes(item.title)); },
+    backToTop() {
+      return this.$route.name === "about"
+        ? { name: "about", hash: "#about" }
+        : { name: "home", hash: "#home" };
+    },
   },
   async created() { this.socials = await PortfolioService.getSocialMediaItems(); },
 };

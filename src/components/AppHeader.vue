@@ -1,9 +1,12 @@
 <template>
   <header class="site-header">
     <div class="site-container header-inner">
-      <a class="wordmark" href="#home" :aria-label="'Ishmam Abir — ' + $t('header.home')"><span class="brand-mark" aria-hidden="true">{ }</span>Ishmam Abir</a>
+      <router-link class="wordmark" :to="{ name: 'home', hash: '#home' }" :aria-label="'Ishmam Abir — ' + $t('header.home')"><span class="brand-mark" aria-hidden="true">{ }</span>Ishmam Abir</router-link>
       <nav class="desktop-nav" :aria-label="$t('ui.open_menu')">
-        <a v-for="item in navigation" :key="item.id" :href="item.href">{{ $t('ui.' + item.id) }}</a>
+        <template v-for="item in navigation" :key="item.id">
+          <router-link v-if="item.to" :to="item.to" :aria-current-value="item.id === 'about' ? 'page' : 'false'">{{ $t('ui.' + item.id) }}</router-link>
+          <a v-else :href="item.href">{{ $t('ui.' + item.id) }}</a>
+        </template>
       </nav>
       <div class="header-controls">
         <v-btn class="locale-button" variant="text" :aria-label="$t('ui.switch_language')" @click="toggleLocale">
@@ -16,11 +19,14 @@
     <v-dialog v-model="menuOpen" class="navigation-dialog" max-width="400" transition="slide-x-reverse-transition" activator="#navigation-trigger" :open-on-click="false" :aria-label="$t('ui.open_menu')">
       <v-card id="mobile-navigation" class="mobile-navigation">
         <div class="mobile-navigation-top">
-          <a class="wordmark" href="#home" @click="navigate('#home', $event)"><span class="brand-mark" aria-hidden="true">{ }</span>Ishmam Abir</a>
+          <router-link class="wordmark" :to="{ name: 'home', hash: '#home' }" @click="menuOpen = false"><span class="brand-mark" aria-hidden="true">{ }</span>Ishmam Abir</router-link>
           <v-btn variant="text" icon="mdi-close" :aria-label="$t('ui.close_menu')" @click="menuOpen = false" />
         </div>
         <nav :aria-label="$t('ui.open_menu')" class="mobile-links">
-          <a v-for="item in navigation" :key="item.id" :href="item.href" @click="navigate(item.href, $event)">{{ $t('ui.' + item.id) }}</a>
+          <template v-for="item in navigation" :key="item.id">
+            <router-link v-if="item.to" :to="item.to" :aria-current-value="item.id === 'about' ? 'page' : 'false'" @click="menuOpen = false">{{ $t('ui.' + item.id) }}</router-link>
+            <a v-else :href="item.href" @click="menuOpen = false">{{ $t('ui.' + item.id) }}</a>
+          </template>
         </nav>
         <div class="mobile-preferences">
           <v-btn variant="outlined" prepend-icon="mdi-translate" @click="toggleLocale">{{ $i18n.locale === 'en' ? '日本語' : 'English' }}</v-btn>
@@ -35,17 +41,17 @@ import { savePreference } from "@/includes/preferences";
 import { siteInfo } from "@/data/site.data";
 export default {
   name: "AppHeader",
-  data: () => ({ menuOpen: false, pendingAnchor: null }),
+  data: () => ({ menuOpen: false }),
   computed: {
     dark() { return this.$vuetify.theme.global.current.dark; },
     navigation() {
       return [
-        { id: "work", href: "#project" },
-        { id: "experience", href: "#experience" },
-        { id: "ai_workbench", href: "#ai-workbench" },
-        { id: "about", href: "#about" },
-        { id: "blog", href: siteInfo.blogUrl || "#blog" },
-        { id: "contact", href: "#contacts" },
+        { id: "work", to: { name: "home", hash: "#project" } },
+        { id: "experience", to: { name: "home", hash: "#experience" } },
+        { id: "ai_workbench", to: { name: "home", hash: "#ai-workbench" } },
+        { id: "about", to: { name: "about" } },
+        { id: "blog", to: siteInfo.blogUrl ? undefined : { name: "home", hash: "#blog" }, href: siteInfo.blogUrl || undefined },
+        { id: "contact", to: { name: "home", hash: "#contacts" } },
       ];
     },
   },
@@ -53,28 +59,6 @@ export default {
     "$vuetify.display.mdAndUp"(expanded) { if (expanded) this.menuOpen = false; },
   },
   methods: {
-    async navigate(href, event) {
-      this.pendingAnchor = href.startsWith('#') ? href : null;
-      this.menuOpen = false;
-      if (!this.pendingAnchor) return;
-      event.preventDefault();
-      // Wait for Vuetify to release scrolling and restore its activator first.
-      await this.$nextTick();
-      await this.$nextTick();
-      this.finishNavigation();
-    },
-    finishNavigation() {
-      const href = this.pendingAnchor;
-      this.pendingAnchor = null;
-      if (!href) return;
-      const target = document.querySelector(href);
-      if (!target) return;
-      window.location.hash = href;
-      target.scrollIntoView();
-      const heading = target.querySelector('h1, h2, h3') || target;
-      heading.setAttribute('tabindex', '-1');
-      heading.focus({ preventScroll: true });
-    },
     toggleLocale() { this.$i18n.locale = this.$i18n.locale === "en" ? "ja" : "en"; },
     toggleTheme() {
       const theme = this.dark ? "light" : "dark";

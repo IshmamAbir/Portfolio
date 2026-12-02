@@ -35,16 +35,24 @@ export default {
       immediate: true,
       handler(locale) {
         document.documentElement.lang = locale;
-        document.title = this.$t("ui.page_title");
-        document.querySelector('meta[name="description"]')?.setAttribute("content", this.$t("ui.page_description"));
+        this.updateMetadata();
         savePreference("portfolio-locale", locale);
       },
+    },
+    "$route.name": {
+      immediate: true,
+      handler() { this.updateMetadata(); },
     },
   },
   created() { this.fetchUserInfo(); },
   methods: {
     ...mapActions(useUserStore, ["fetchUserInfo"]),
     assetUrl,
+    updateMetadata() {
+      const prefix = this.$route.name === "about" ? "about_content" : "ui";
+      document.title = this.$t(prefix + ".page_title");
+      document.querySelector('meta[name="description"]')?.setAttribute("content", this.$t(prefix + ".page_description"));
+    },
     openCv(activator) { this.cvActivator = activator; this.cvLoaded = true; this.showCv = true; },
   },
 };

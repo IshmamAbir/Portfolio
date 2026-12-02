@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="open" :activator="activator" :open-on-click="false" :aria-label="$t('ui.cv')" :fullscreen="$vuetify.display.xs" max-width="1120" scrollable @after-leave="restoreFocus">
+  <v-dialog v-model="open" :activator="activator" :open-on-click="false" :aria-label="$t('ui.cv')" :fullscreen="$vuetify.display.xs" max-width="1120" scrollable>
     <v-card class="pdf-card" :aria-label="$t('ui.cv')">
       <div class="pdf-toolbar">
         <h2>{{ $t("ui.cv") }}</h2>
@@ -37,7 +37,6 @@ export default {
       set(value) { this.$emit("update:modelValue", value); },
     },
   },
-  methods: { restoreFocus() { this.activator?.focus(); } },
 };
 </script>
 <style scoped>

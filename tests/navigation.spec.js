@@ -3,42 +3,64 @@ const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { createServer: createHttpServer } = require("node:http");
 
-test("mobile navigation focuses its destination after the dialog closes", async (t) => {
+test("routed navigation preserves profile anchors, defers focus, and restores history", async (t) => {
   const { createServer } = await import("vite");
   const server = await createServer({
     server: { middlewareMode: true, hmr: { server: createHttpServer() } },
     optimizeDeps: { disabled: true },
-    ssr: { noExternal: ["vuetify"] },
   });
   t.after(() => server.close());
-  const { default: header } = await server.ssrLoadModule("/src/components/AppHeader.vue");
+  const { redirectProfileAnchors, scrollBehavior } = await server.ssrLoadModule("/src/router/navigation.js");
+  const query = { source: "bookmark" };
+  for (const hash of ["#about", "#skills", "#educations"]) {
+    assert.deepEqual(redirectProfileAnchors({ name: "home", hash, query }), {
+      name: "about", hash, query, replace: true,
+    });
+    assert.equal(redirectProfileAnchors({ name: "about", hash, query }), undefined);
+  }
+  assert.equal(redirectProfileAnchors({ name: "home", hash: "#project", query }), undefined);
+
   const calls = [];
   const heading = {
     setAttribute: (name, value) => calls.push([name, value]),
     focus: (options) => calls.push(["focus", options]),
   };
-  const target = {
-    scrollIntoView: () => calls.push(["scroll"]),
+  const main = {
     querySelector: () => heading,
   };
+  const target = { ...heading, querySelector: () => null };
+  let headerHeight = 80;
   const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
-  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
-  Object.defineProperty(globalThis, "document", { configurable: true, value: { querySelector: () => target } });
-  Object.defineProperty(globalThis, "window", { configurable: true, value: { location: { hash: "" } } });
+  const originalGetComputedStyle = Object.getOwnPropertyDescriptor(globalThis, "getComputedStyle");
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: {
+      documentElement: {},
+      getElementById: id => id === "skills" ? target : null,
+      querySelector: selector => selector === "main" ? main : { getBoundingClientRect: () => ({ height: headerHeight }) },
+    },
+  });
+  Object.defineProperty(globalThis, "getComputedStyle", {
+    configurable: true, value: () => ({ scrollPaddingTop: "96px" }),
+  });
   t.after(() => {
     if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
     else delete globalThis.document;
-    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
-    else delete globalThis.window;
+    if (originalGetComputedStyle) Object.defineProperty(globalThis, "getComputedStyle", originalGetComputedStyle);
+    else delete globalThis.getComputedStyle;
   });
-  const context = { menuOpen: true, pendingAnchor: null, $nextTick: async () => {} };
-  context.finishNavigation = () => header.methods.finishNavigation.call(context);
-  const navigation = header.methods.navigate.call(context, "#about", { preventDefault: () => calls.push(["preventDefault"]) });
-  assert.equal(context.menuOpen, false);
-  assert.equal(context.pendingAnchor, "#about");
-  assert.deepEqual(calls, [["preventDefault"]]);
-  await navigation;
-  assert.equal(globalThis.window.location.hash, "#about");
-  assert.equal(context.pendingAnchor, null);
-  assert.deepEqual(calls.slice(1), [["scroll"], ["tabindex", "-1"], ["focus", { preventScroll: true }]]);
+  const navigation = scrollBehavior({ hash: "#skills" }, {}, null);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(await navigation, { el: target, top: 96 });
+  assert.deepEqual(calls, [["tabindex", "-1"], ["focus", { preventScroll: true }]]);
+
+  headerHeight = 160;
+  assert.deepEqual(await scrollBehavior({ hash: "#skills" }, {}, null), { el: target, top: 160 });
+  assert.deepEqual(await scrollBehavior({ hash: "" }, {}, null), { top: 0 });
+  assert.deepEqual(await scrollBehavior({ hash: "#missing" }, {}, null), { top: 0 });
+  calls.length = 0;
+  const savedPosition = { left: 0, top: 640 };
+  assert.equal(await scrollBehavior({ hash: "#skills" }, {}, savedPosition), savedPosition);
+  assert.deepEqual(await scrollBehavior({ hash: "" }, { matched: [] }, null), { top: 0 });
+  assert.deepEqual(calls, []);
 });

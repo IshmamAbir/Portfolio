@@ -4,7 +4,7 @@
       <div class="section-header">
         <div>
           <p class="file-label"><span aria-hidden="true">about.md</span><span>{{ $t("about_content.eyebrow") }}</span></p>
-          <h2 id="about-title" class="section-heading">{{ $t("about_content.title") }}</h2>
+          <h1 id="about-title" class="section-heading">{{ $t("about_content.title") }}</h1>
         </div>
       </div>
       <div class="about-introduction">
@@ -19,7 +19,7 @@
       </div>
 
       <div class="capabilities" aria-labelledby="skills">
-        <h3 id="skills" class="subsection-heading">{{ $t("about_content.capabilities") }}</h3>
+        <h2 id="skills" class="subsection-heading">{{ $t("about_content.capabilities") }}</h2>
         <dl class="skill-groups">
           <div v-for="group in skillGroups" :key="group.key" class="skill-group">
             <dt>{{ $t("about_content." + group.key) }}</dt>

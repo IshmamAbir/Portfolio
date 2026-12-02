@@ -6,10 +6,10 @@ Ishmam Abir Chowdhury's bilingual engineering portfolio, built with Vue 3, Vueti
 
 ## Features
 
-- A responsive top navigation with a mobile drawer and links to Work, Experience, About, Blog, and Contact.
+- A responsive top navigation with a mobile drawer and links to Work, Experience, AI, About, Blog, and Contact.
 - English and Japanese content, with language and light/dark theme preferences saved when browser storage is available. The default theme is light; the initial language follows the browser.
 - A static Go profile panel, three diagram-led Go case studies, an expandable full project list, and accessible project and role dialogs.
-- An engineering changelog, a portrait in About, specification-style skills, a full-profile expansion, education summaries, certifications, and achievements.
+- An engineering changelog and a dedicated About page with a portrait, specification-style skills, a full-profile expansion, education summaries, certifications, and achievements.
 - The latest three DEV articles, including loading, empty, error, and retry states.
 - A responsive CV preview with a direct PDF link, plus email and LinkedIn contact actions.
 
@@ -23,6 +23,8 @@ Portfolio content lives in `src/data/portfolio.data.js`. Services in `src/servic
 
 Images and the CV are kept in `files/`, which is copied into the production build. `src/includes/assets.js` resolves local asset URLs against the configured deployment base.
 
+The homepage contains the introduction, projects, experience, AI Workbench, writing, and contact. The complete profile and education live at `/Portfolio/about/`. The build also writes `dist/about/index.html` so direct visits and refreshes work on a static host. Old homepage anchors `#about`, `#skills`, and `#educations` redirect to the matching section on the About page. Header links return to homepage sections from either page.
+
 The contact section uses email and LinkedIn links. It does not require a contact-form backend. Search indexing remains disabled by the existing `noindex` metadata until a separate release decision.
 
 ## Main components
@@ -32,7 +34,7 @@ The contact section uses email and LinkedIn links. It does not require a contact
 | Layout and navigation | `App.vue`, `AppHeader.vue`, `AppFooter.vue`, `HomeView.vue` |
 | Introduction and CV | `AppSlider.vue`, `PdfViewer.vue` |
 | Work and experience | `AppProjects.vue`, `ProjectPopup.vue`, `AppJobExperience.vue`, `JobDescriptionPopup.vue` |
-| About and education | `AppSkillsCertificationAchievements.vue`, `AppEducation.vue` |
+| About and education | `AboutView.vue`, `AppSkillsCertificationAchievements.vue`, `AppEducation.vue` |
 | Writing and contact | `AppBlog.vue`, `AppContact.vue` |
 
 ## Local development
@@ -51,9 +53,9 @@ Open the URL printed by Vite, normally `http://localhost:5173/Portfolio/`. The d
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the development server. |
-| `npm run build` | Build into `dist/` and copy `files/`, including the CV. |
+| `npm run build` | Build into `dist/`, copy `files/`, and create the static About entry. |
 | `npm run preview` or `npm run serve` | Preview the production build locally. |
-| `npm test` | Run Node tests for article modeling, preferences, mobile navigation focus, and failure handling. |
+| `npm test` | Run Node tests for article/profile modeling, preferences, routed focus, legacy anchors, and failure handling. |
 | `npm run lint` | Run ESLint and automatically fix supported issues. |
 | `npx eslint . --ext .vue,.js,.jsx,.cjs,.mjs --ignore-path .gitignore` | Check lint without changing files. |
 | `npm run deploy` | Build and publish `dist/` using the existing GitHub Pages configuration. |
