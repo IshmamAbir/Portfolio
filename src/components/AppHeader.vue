@@ -9,9 +9,7 @@
         </template>
       </nav>
       <div class="header-controls">
-        <v-btn class="locale-button" variant="text" :aria-label="$t('ui.switch_language')" @click="toggleLocale">
-          <span :lang="$i18n.locale === 'en' ? 'ja' : 'en'">{{ $i18n.locale === 'en' ? '日本語' : 'EN' }}</span>
-        </v-btn>
+        <app-language-selector />
         <v-btn variant="text" :icon="dark ? 'mdi-weather-sunny' : 'mdi-weather-night'" :aria-label="$t(dark ? 'ui.light_mode' : 'ui.dark_mode')" @click="toggleTheme" />
         <v-btn id="navigation-trigger" class="mobile-menu-button" variant="text" icon="mdi-menu" :aria-label="$t('ui.open_menu')" :aria-expanded="menuOpen" aria-controls="mobile-navigation" @click="menuOpen = true" />
       </div>
@@ -29,7 +27,7 @@
           </template>
         </nav>
         <div class="mobile-preferences">
-          <v-btn variant="outlined" prepend-icon="mdi-translate" @click="toggleLocale">{{ $i18n.locale === 'en' ? '日本語' : 'English' }}</v-btn>
+          <app-language-selector variant="outlined" dropdown-only />
           <v-btn variant="outlined" :prepend-icon="dark ? 'mdi-weather-sunny' : 'mdi-weather-night'" @click="toggleTheme">{{ $t(dark ? 'ui.light_mode' : 'ui.dark_mode') }}</v-btn>
         </div>
       </v-card>
@@ -39,8 +37,10 @@
 <script>
 import { savePreference } from "@/includes/preferences";
 import { siteInfo } from "@/data/site.data";
+import AppLanguageSelector from "@/components/AppLanguageSelector.vue";
 export default {
   name: "AppHeader",
+  components: { AppLanguageSelector },
   data: () => ({ menuOpen: false }),
   computed: {
     dark() { return this.$vuetify.theme.global.current.dark; },
@@ -59,7 +59,6 @@ export default {
     "$vuetify.display.mdAndUp"(expanded) { if (expanded) this.menuOpen = false; },
   },
   methods: {
-    toggleLocale() { this.$i18n.locale = this.$i18n.locale === "en" ? "ja" : "en"; },
     toggleTheme() {
       const theme = this.dark ? "light" : "dark";
       this.$vuetify.theme.global.name = theme;
@@ -77,7 +76,6 @@ export default {
 .desktop-nav a { color: rgb(var(--v-theme-secondary)); font-family: var(--font-mono); font-size: .875rem; text-decoration: none; transition: color .15s; }
 .desktop-nav a:hover { color: rgb(var(--v-theme-primary)); }
 .header-controls { display: flex; flex-shrink: 0; align-items: center; gap: 0; margin-left: auto; }
-.locale-button { min-width: 56px; padding-inline: 8px; font-size: .875rem; }
 .mobile-menu-button { display: none; }
 .mobile-navigation { height: 100%; min-height: 100%; padding: 20px; overflow-y: auto; }
 .mobile-navigation > * { flex-shrink: 0; }
@@ -96,6 +94,7 @@ export default {
 @media (max-width: 399px) {
   .header-inner { gap: 0; }
   .header-controls :deep(.v-btn--icon) { width: 40px; height: 44px; }
-  .wordmark { font-size: .875rem; gap: 8px; }
+  .wordmark { font-size: .875rem; gap: 4px; }
+  .brand-mark { font-size: 1rem; }
 }
 </style>
