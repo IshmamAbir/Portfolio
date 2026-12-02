@@ -1,4 +1,18 @@
 {
+  "agent_flow": {
+    "caption": "Agent workflow sketch",
+    "context": "Context",
+    "agent": "Agent",
+    "tools": "Tools",
+    "review": "Review",
+    "pause": "Pause animation",
+    "resume": "Resume animation"
+  },
+  "ai_workbench": {
+    "title": "AI Workbench",
+    "eyebrow": "Tools I use and explore",
+    "hero_link": "Exploring AI agents, automation & local LLMs"
+  },
   "blueprint": {
     "japan": "Japan",
     "profile_caption": "Backend systems. Web applications.",
@@ -73,6 +87,7 @@
     "work": "Work",
     "experience": "Experience",
     "about": "About",
+    "ai_workbench": "AI",
     "blog": "Blog",
     "contact": "Contact",
     "view_work": "View work",

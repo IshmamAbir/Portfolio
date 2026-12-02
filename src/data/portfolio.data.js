@@ -186,6 +186,54 @@ export const userData = {
     "Software engineer in Japan, working with Go, Java, and Vue to modernize complex business software.",
   hero_summary_ja:
     "日本で働くソフトウェアエンジニアです。Go、Java、Vueを使い、業務システムを使いやすく、保守しやすくしています。",
+  ai_workbench_en: {
+    introduction:
+      "Alongside backend engineering, I work with AI agents, context engineering, workflow automation, and local language models. I’m curious about how they can support practical development and everyday tasks.",
+    areas: [
+      {
+        id: "development",
+        title: "AI-assisted development",
+        description: "Exploring coding agents for planning, implementation, and code review.",
+        tools: ["Codex", "Gemini CLI", "Antigravity"],
+      },
+      {
+        id: "automation",
+        title: "Agents & context engineering",
+        description: "Working with context engineering, agent workflows, and automation to give agents relevant instructions, knowledge, and tools.",
+        tools: ["Hermes", "OpenClaw", "MCP"],
+      },
+      {
+        id: "local-models",
+        title: "Local LLM workflows",
+        description: "I use Hermes with local LLMs: Ollama on Windows, and MLX models served through oMLX on Mac.",
+        tools: ["Ollama", "oMLX", "MLX", "Gemma", "Qwen"],
+      },
+    ],
+  },
+  ai_workbench_ja: {
+    introduction:
+      "バックエンドの開発に加えて、AIエージェント、コンテキスト設計、作業の自動化に取り組んでいます。パソコンで動く言語モデルも使い、開発や毎日の作業にどう役立てられるかを考えています。",
+    areas: [
+      {
+        id: "development",
+        title: "AIを使った開発",
+        description: "計画、コードの作成、コードレビューで、AIエージェントの使い方を学んでいます。",
+        tools: ["Codex", "Gemini CLI", "Antigravity"],
+      },
+      {
+        id: "automation",
+        title: "エージェントとコンテキスト設計",
+        description: "エージェントに必要な情報や指示を整理するコンテキスト設計に取り組んでいます。作業の流れを整え、自動化にも活用しています。",
+        tools: ["Hermes", "OpenClaw", "MCP"],
+      },
+      {
+        id: "local-models",
+        title: "ローカルLLMの利用環境",
+        description: "HermesとローカルLLMを組み合わせて使っています。WindowsではOllama、MacではoMLXを使ってMLXモデルを動かしています。",
+        tools: ["Ollama", "oMLX", "MLX", "Gemma", "Qwen"],
+      },
+    ],
+  },
   background_image: "files/bg-cover.jpg",
   center_image: "files/ishmam.jpeg",
   sidebar_image: "files/ishmam_sidebar.jpg",

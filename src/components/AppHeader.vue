@@ -42,6 +42,7 @@ export default {
       return [
         { id: "work", href: "#project" },
         { id: "experience", href: "#experience" },
+        { id: "ai_workbench", href: "#ai-workbench" },
         { id: "about", href: "#about" },
         { id: "blog", href: siteInfo.blogUrl || "#blog" },
         { id: "contact", href: "#contacts" },

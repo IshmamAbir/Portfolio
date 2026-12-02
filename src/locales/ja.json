@@ -1,4 +1,18 @@
 {
+  "agent_flow": {
+    "caption": "エージェントの作業の流れ",
+    "context": "必要な情報",
+    "agent": "エージェント",
+    "tools": "ツール",
+    "review": "確認",
+    "pause": "アニメーションを止める",
+    "resume": "アニメーションを動かす"
+  },
+  "ai_workbench": {
+    "title": "AIワークベンチ",
+    "eyebrow": "使いながら学んでいるツール",
+    "hero_link": "AIエージェント・作業の自動化・ローカルLLMを学ぶ"
+  },
   "blueprint": {
     "japan": "日本",
     "profile_caption": "バックエンドとウェブアプリ",
@@ -73,6 +87,7 @@
     "work": "プロジェクト",
     "experience": "実務経験",
     "about": "私について",
+    "ai_workbench": "AI",
     "blog": "ブログ",
     "contact": "お問い合わせ",
     "view_work": "プロジェクトを見る",

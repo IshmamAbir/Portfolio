@@ -13,6 +13,9 @@
         <div class="hero-links">
           <a v-for="item in professionalSocials" :key="item.title" :href="item.url" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
         </div>
+        <p v-if="user.getLocalizedProperty('aiWorkbench')" class="hero-interest">
+          <a href="#ai-workbench">{{ $t("ai_workbench.hero_link") }} <span aria-hidden="true">→</span></a>
+        </p>
       </div>
       <div class="profile-panel blueprint-grid" aria-hidden="true">
         <div class="profile-tab"><span class="code-file-mark">{ }</span>profile.go</div>
@@ -56,6 +59,8 @@ h1 { font-size: clamp(2.5rem, 4.7vw, 3.75rem); letter-spacing: -.055em; line-hei
 .hero-links { display: flex; gap: 24px; margin-top: 28px; }
 .hero-links a { color: rgb(var(--v-theme-on-surface)); font-family: var(--font-mono); font-size: .875rem; text-decoration: none; }
 .hero-links a:hover { color: rgb(var(--v-theme-primary)); text-decoration: underline; }
+.hero-interest { margin: 24px 0 0; font-family: var(--font-mono); font-size: .875rem; line-height: 1.8; }
+.hero-interest a { text-decoration-thickness: 1px; }
 .profile-panel { border: 1px solid rgb(var(--v-theme-outline)); border-radius: 8px; overflow: hidden; position: relative; }
 .profile-tab { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid rgb(var(--v-theme-outline)); background: rgb(var(--v-theme-surface)); font-family: var(--font-mono); font-size: .875rem; }
 .code-file-mark { color: rgb(var(--v-theme-primary)); }

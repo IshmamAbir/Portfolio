@@ -53,6 +53,10 @@ export class UserInfoClass extends BaseModel {
       en: data.hero_summary_en,
       ja: data.hero_summary_ja,
     };
+    this.aiWorkbench = {
+      en: data.ai_workbench_en,
+      ja: data.ai_workbench_ja,
+    };
   }
 
   // inherits getLocalizedProperty() from BaseModel

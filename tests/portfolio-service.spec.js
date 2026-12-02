@@ -61,3 +61,42 @@ test("articles are modeled and request parameters and failures are preserved", a
   });
   await assert.rejects(PortfolioService.getBlogArticles("name"), /Offline/);
 });
+
+test("the profile models localized AI areas and supports fallback and optional content", async (t) => {
+  const { createServer } = await import("vite");
+  const server = await createServer({
+    server: { middlewareMode: true, hmr: { server: createHttpServer() } },
+    optimizeDeps: { disabled: true },
+  });
+  t.after(() => server.close());
+  const { PortfolioService } = await server.ssrLoadModule("/src/services/portfolio.service.js");
+  const { UserInfoClass } = await server.ssrLoadModule("/src/model/User.model.js");
+  const { userData } = await server.ssrLoadModule("/src/data/portfolio.data.js");
+  const { default: i18n } = await server.ssrLoadModule("/src/includes/i18n.js");
+  const originalLocale = i18n.global.locale;
+  t.after(() => { i18n.global.locale = originalLocale; });
+
+  const user = await PortfolioService.getUserInfo();
+  assert.ok(user instanceof UserInfoClass);
+  const expectedTools = [
+    ["Codex", "Gemini CLI", "Antigravity"],
+    ["Hermes", "OpenClaw", "MCP"],
+    ["Ollama", "oMLX", "MLX", "Gemma", "Qwen"],
+  ];
+  for (const locale of ["en", "ja"]) {
+    i18n.global.locale = locale;
+    const workbench = user.getLocalizedProperty("aiWorkbench");
+    assert.equal(workbench, userData[`ai_workbench_${locale}`]);
+    assert.ok(workbench.introduction.length > 0);
+    assert.deepEqual(workbench.areas.map(area => area.id), ["development", "automation", "local-models"]);
+    assert.deepEqual(workbench.areas.map(area => area.tools), expectedTools);
+    assert.ok(workbench.areas.every(area => area.title && area.description));
+    assert.equal(JSON.stringify(workbench).includes("\uFFFD"), false);
+    assert.deepEqual(Object.keys(i18n.global.getLocaleMessage(locale).ai_workbench).sort(), ["eyebrow", "hero_link", "title"]);
+  }
+  assert.notEqual(user.aiWorkbench.en.introduction, user.aiWorkbench.ja.introduction);
+  const fallbackUser = new UserInfoClass({ ...userData, ai_workbench_ja: undefined });
+  assert.equal(fallbackUser.getLocalizedProperty("aiWorkbench"), userData.ai_workbench_en);
+  const profileWithoutWorkbench = new UserInfoClass({ ...userData, ai_workbench_en: undefined, ai_workbench_ja: undefined });
+  assert.equal(profileWithoutWorkbench.getLocalizedProperty("aiWorkbench"), undefined);
+});
