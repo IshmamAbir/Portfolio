@@ -85,6 +85,7 @@ export default {
 .mobile-links { display: flex; flex-direction: column; gap: 8px; margin-block: 40px; }
 .mobile-links a { display: block; padding: 12px 8px; color: rgb(var(--v-theme-on-surface)); text-decoration: none; font-size: 1.5rem; }
 .mobile-preferences { display: flex; flex-wrap: wrap; gap: 12px; }
+.mobile-preferences :deep(.v-btn) { height: 44px; min-height: 44px; }
 @media (max-width: 959px) {
   .header-inner { min-height: 72px; gap: 8px; }
   .desktop-nav { display: none; }
