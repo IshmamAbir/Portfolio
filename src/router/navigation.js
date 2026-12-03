@@ -25,5 +25,6 @@ export async function scrollBehavior(to, from, savedPosition) {
 
   const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   const headerHeight = document.querySelector(".site-header")?.getBoundingClientRect().height || 0;
-  return { el: target, top: Math.max(padding, headerHeight) };
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  return { el: target, top: Math.max(padding, headerHeight), behavior };
 }

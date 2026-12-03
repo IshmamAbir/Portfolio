@@ -6,7 +6,8 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
-html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+/* Overlay scroll restoration must be instant; navigation opts into smooth scrolling. */
+html { scroll-behavior: auto; scroll-padding-top: 6rem; }
 body { margin: 0; }
 button, input, textarea { font: inherit; }
 .v-application { font-family: var(--font-sans); line-height: 1.75; }
@@ -53,6 +54,5 @@ p { margin: 0 0 1em; }
   .section-intro { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

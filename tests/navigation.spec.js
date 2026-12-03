@@ -30,8 +30,19 @@ test("routed navigation preserves profile anchors, defers focus, and restores hi
   };
   const target = { ...heading, querySelector: () => null };
   let headerHeight = 80;
+  let reducedMotion = false;
   const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
   const originalGetComputedStyle = Object.getOwnPropertyDescriptor(globalThis, "getComputedStyle");
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: {
+      matchMedia: query => {
+        assert.equal(query, "(prefers-reduced-motion: reduce)");
+        return { matches: reducedMotion };
+      },
+    },
+  });
   Object.defineProperty(globalThis, "document", {
     configurable: true,
     value: {
@@ -48,14 +59,18 @@ test("routed navigation preserves profile anchors, defers focus, and restores hi
     else delete globalThis.document;
     if (originalGetComputedStyle) Object.defineProperty(globalThis, "getComputedStyle", originalGetComputedStyle);
     else delete globalThis.getComputedStyle;
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else delete globalThis.window;
   });
   const navigation = scrollBehavior({ hash: "#skills" }, {}, null);
   assert.deepEqual(calls, []);
-  assert.deepEqual(await navigation, { el: target, top: 96 });
+  assert.deepEqual(await navigation, { el: target, top: 96, behavior: "smooth" });
   assert.deepEqual(calls, [["tabindex", "-1"], ["focus", { preventScroll: true }]]);
 
   headerHeight = 160;
-  assert.deepEqual(await scrollBehavior({ hash: "#skills" }, {}, null), { el: target, top: 160 });
+  assert.deepEqual(await scrollBehavior({ hash: "#skills" }, {}, null), { el: target, top: 160, behavior: "smooth" });
+  reducedMotion = true;
+  assert.deepEqual(await scrollBehavior({ hash: "#skills" }, {}, null), { el: target, top: 160, behavior: "auto" });
   assert.deepEqual(await scrollBehavior({ hash: "" }, {}, null), { top: 0 });
   assert.deepEqual(await scrollBehavior({ hash: "#missing" }, {}, null), { top: 0 });
   calls.length = 0;
