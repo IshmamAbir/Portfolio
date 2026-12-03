@@ -20,6 +20,9 @@
     "approach": "The approach",
     "contribution": "My contribution",
     "architecture": "System sketch",
+    "request": "Request / data",
+    "result": "Result",
+    "outcomes": "Alternative transaction outcomes",
     "source_note": "Simplified from the repository",
     "design_note": "Implementation notes"
   },

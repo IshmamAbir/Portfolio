@@ -28,7 +28,6 @@ export class ProjectClass extends BaseModel {
     this.approach = { en: data.approach_en, ja: data.approach_ja };
     this.contribution = { en: data.contribution_en, ja: data.contribution_ja };
     this.architecture = { en: data.architecture_en, ja: data.architecture_ja };
-    this.backgroundFlow = { en: data.background_flow_en, ja: data.background_flow_ja };
     this.architectureSource = data.architecture_source;
     this.url = data.url;
     this.imgUrl = data.img_url;

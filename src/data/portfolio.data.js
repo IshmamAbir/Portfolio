@@ -273,18 +273,36 @@ export const projects = [
     contribution_en: "Implemented a service-level transaction example that separates business coordination from repository updates.",
     contribution_ja: "業務の流れとデータ操作を分け、サービス層でトランザクションを管理するサンプルを作りました。",
     architecture_source: "https://github.com/IshmamAbir/Go-Service_Level_Transaction/blob/main/transaction/transaction.go",
-    architecture_en: [
-      { name: "Business operation", detail: "service / use case" },
-      { name: "Unit of work", detail: "WithTx · shared context" },
-      { name: "Repository calls", detail: "stock + balance" },
-      { name: "PostgreSQL", detail: "commit or rollback" },
-    ],
-    architecture_ja: [
-      { name: "業務の処理", detail: "サービス / ユースケース" },
-      { name: "一つの作業単位", detail: "WithTx · 共通のcontext" },
-      { name: "データ操作", detail: "在庫 + 残高" },
-      { name: "PostgreSQL", detail: "変更を保存、または元に戻す" },
-    ],
+    // PurchaseProduct coordinates cart, stock, and balance inside WithTx.
+    // Source: Go-Service_Level_Transaction/user/usecase/userUsecase.go
+    architecture_en: {
+      scenario: "Purchase workflow example",
+      nodes: [
+        { name: "Purchase use case", detail: "PurchaseProduct · user, product, quantity", icon: "mdi-cart-outline", transfer: "Begin transaction" },
+        { name: "Unit of work", detail: "WithTx · Gorm transaction in context", icon: "mdi-swap-vertical", transfer: "Share transaction with repositories" },
+        { name: "Purchase updates", detail: "Add cart entry → reduce stock → deduct balance", icon: "mdi-package-variant-closed", transfer: "Read / write through Gorm" },
+        { name: "PostgreSQL", detail: "Cart, product stock, and user balance", icon: "mdi-database-outline" },
+      ],
+      response: "Result or error returns to the caller",
+      outcomes: [
+        { name: "Success: commit", icon: "mdi-check-circle-outline" },
+        { name: "Failure: rollback", icon: "mdi-undo-variant" },
+      ],
+    },
+    architecture_ja: {
+      scenario: "商品の購入処理の例",
+      nodes: [
+        { name: "購入の処理", detail: "PurchaseProduct · ユーザー、商品、数量", icon: "mdi-cart-outline", transfer: "トランザクションを始める" },
+        { name: "一つの作業単位", detail: "WithTx · contextで共通のGorm処理を渡す", icon: "mdi-swap-vertical", transfer: "同じトランザクションを使う" },
+        { name: "購入データの更新", detail: "カートに追加 → 在庫を減らす → 残高を減らす", icon: "mdi-package-variant-closed", transfer: "Gormでデータを読む・書く" },
+        { name: "PostgreSQL", detail: "カート、商品の在庫、ユーザーの残高", icon: "mdi-database-outline" },
+      ],
+      response: "結果またはエラーを呼び出し元へ返す",
+      outcomes: [
+        { name: "成功：変更を保存", icon: "mdi-check-circle-outline" },
+        { name: "失敗：変更を戻す", icon: "mdi-undo-variant" },
+      ],
+    },
     featured: true,
     featured_order: 2,
     summary_en:
@@ -312,18 +330,28 @@ export const projects = [
     contribution_en: "Built a reusable Go CRUD example with a Vue/Vuetify interface and a PostgreSQL data layer.",
     contribution_ja: "Go、Vue、Vuetify、PostgreSQLを使い、ほかの開発でも参考にできるCRUDアプリを作りました。",
     architecture_source: "https://github.com/IshmamAbir/Clean-Architecture-Go-Postgres/blob/main/backend.go",
-    architecture_en: [
-      { name: "HTTP handlers", detail: "Gorilla Mux · user / company" },
-      { name: "Use cases", detail: "application rules" },
-      { name: "Repositories", detail: "Gorm · data access" },
-      { name: "PostgreSQL", detail: "users + companies" },
-    ],
-    architecture_ja: [
-      { name: "HTTPの処理", detail: "Gorilla Mux · ユーザー / 会社" },
-      { name: "ユースケース", detail: "アプリのルール" },
-      { name: "リポジトリ", detail: "Gorm · データ操作" },
-      { name: "PostgreSQL", detail: "ユーザー + 会社" },
-    ],
+    architecture_en: {
+      scenario: "User / company CRUD request",
+      nodes: [
+        { name: "Web interface", detail: "Vue 3 · Vuetify", icon: "mdi-web", transfer: "HTTP / JSON request" },
+        { name: "HTTP handlers", detail: "Gorilla Mux · user / company routes", icon: "mdi-code-braces", transfer: "Call a use case" },
+        { name: "Use cases", detail: "User / company application logic", icon: "mdi-cog-outline", transfer: "Call the repository" },
+        { name: "Repositories", detail: "Gorm · data access", icon: "mdi-server", transfer: "SQL query / update" },
+        { name: "PostgreSQL", detail: "Users and companies", icon: "mdi-database-outline" },
+      ],
+      response: "Data or error returns through the same layers",
+    },
+    architecture_ja: {
+      scenario: "ユーザー・会社データの登録・取得・更新・削除",
+      nodes: [
+        { name: "Web画面", detail: "Vue 3 · Vuetify", icon: "mdi-web", transfer: "HTTP / JSONでリクエスト" },
+        { name: "HTTPの処理", detail: "Gorilla Mux · ユーザーと会社のルート", icon: "mdi-code-braces", transfer: "ユースケースを呼ぶ" },
+        { name: "ユースケース", detail: "ユーザー・会社の処理", icon: "mdi-cog-outline", transfer: "リポジトリを呼ぶ" },
+        { name: "リポジトリ", detail: "Gorm · データの読み書き", icon: "mdi-server", transfer: "SQLでデータを読む・更新する" },
+        { name: "PostgreSQL", detail: "ユーザーと会社のデータ", icon: "mdi-database-outline" },
+      ],
+      response: "同じ流れを通って、データまたはエラーを画面へ返す",
+    },
     featured: true,
     featured_order: 1,
     summary_en:
@@ -360,20 +388,46 @@ export const projects = [
     contribution_en: "Built a Go banking backend combining typed API contracts, database access, and asynchronous email tasks.",
     contribution_ja: "Goで銀行システムのバックエンドを作り、API、データ操作、メールの送信処理を組み合わせました。",
     architecture_source: "https://github.com/IshmamAbir/go-advance/blob/main/main.go",
-    architecture_en: [
-      { name: "gRPC / HTTP", detail: "Protocol Buffers · Gateway" },
-      { name: "Bank service", detail: "gapi" },
-      { name: "Data access", detail: "sqlc · pgx" },
-      { name: "PostgreSQL", detail: "banking data" },
-    ],
-    architecture_ja: [
-      { name: "gRPC / HTTP", detail: "Protocol Buffers · Gateway" },
-      { name: "銀行のサービス", detail: "gapi" },
-      { name: "データ操作", detail: "sqlc · pgx" },
-      { name: "PostgreSQL", detail: "銀行のデータ" },
-    ],
-    background_flow_en: "Background jobs: Asynq / Redis / worker",
-    background_flow_ja: "別の作業: Asynq / Redis / worker",
+    // Gateway registers the service directly; HTTP does not forward through gRPC.
+    // CreateUserTx invokes AfterCreate inside the transaction. The worker uses a demo recipient.
+    // Sources: go-advance/gapi/rpc_create_user.go, db/sqlc/tx_create_user.go,
+    // worker/task_send_verify_email.go, and main.go.
+    architecture_en: {
+      scenario: "Create a user and queue a verification email",
+      nodes: [
+        { name: "gRPC or HTTP Gateway", detail: "Two entry points · Protocol Buffers contract", icon: "mdi-web", transfer: "CreateUser request" },
+        { name: "Bank service", detail: "gapi · validate input and hash password", icon: "mdi-cog-outline", transfer: "Call CreateUserTx" },
+        { name: "Data access", detail: "sqlc / pgx · transaction + AfterCreate callback", icon: "mdi-code-braces", transfer: "Insert user data" },
+        { name: "PostgreSQL", detail: "User record", icon: "mdi-database-outline" },
+      ],
+      response: "CreateUser response or error returns to the client",
+      background: {
+        trigger: "CreateUserTx → AfterCreate queues a username task",
+        nodes: [
+          { name: "Asynq / Redis", detail: "10 s processing delay · retry queue", icon: "mdi-tray-full" },
+          { name: "Task processor", detail: "Read user · save verification record", icon: "mdi-server" },
+          { name: "Gmail sender", detail: "Verification email demo", icon: "mdi-email-outline" },
+        ],
+      },
+    },
+    architecture_ja: {
+      scenario: "ユーザーを登録し、確認メールの作業を予約する",
+      nodes: [
+        { name: "gRPCまたはHTTP Gateway", detail: "二つの入口 · Protocol BuffersでAPIを定義", icon: "mdi-web", transfer: "CreateUserのリクエスト" },
+        { name: "銀行のサービス", detail: "gapi · 入力を確認し、パスワードをハッシュ化", icon: "mdi-cog-outline", transfer: "CreateUserTxを呼ぶ" },
+        { name: "データ操作", detail: "sqlc / pgx · トランザクションとAfterCreate", icon: "mdi-code-braces", transfer: "ユーザーのデータを保存" },
+        { name: "PostgreSQL", detail: "ユーザーのデータ", icon: "mdi-database-outline" },
+      ],
+      response: "CreateUserの結果またはエラーを返す",
+      background: {
+        trigger: "CreateUserTx → AfterCreateでユーザー名をキューへ送る",
+        nodes: [
+          { name: "Asynq / Redis", detail: "10秒後に処理 · 失敗したら再実行", icon: "mdi-tray-full" },
+          { name: "バックグラウンド処理", detail: "ユーザーを取得 · メール確認用のデータを保存", icon: "mdi-server" },
+          { name: "Gmailの送信処理", detail: "確認メールを送るデモ", icon: "mdi-email-outline" },
+        ],
+      },
+    },
     featured: true,
     featured_order: 3,
     summary_en:

@@ -20,6 +20,9 @@
     "approach": "作り方",
     "contribution": "担当したこと",
     "architecture": "システムの図",
+    "request": "処理・データ",
+    "result": "結果",
+    "outcomes": "成功した場合と失敗した場合",
     "source_note": "コードをもとにした簡単な図",
     "design_note": "開発のメモ"
   },
