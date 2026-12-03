@@ -156,7 +156,8 @@
     "title": "Writing & ideas",
     "intro": "Technical notes on backend development, architecture, and things I learn along the way.",
     "all_articles": "All articles on DEV",
-    "loading": "Loading the latest articles…",
+    "loading": "Loading articles…",
+    "reactions": "{count} reactions | {count} reaction | {count} reactions",
     "empty": "New articles will appear here. You can also explore my writing on DEV.",
     "error": "Articles could not be loaded. Please try again or read them on DEV.",
     "retry": "Try again"

@@ -21,6 +21,7 @@ test("articles are modeled and request parameters and failures are preserved", a
     url: "https://dev.to/author/article",
     published_at: "2026-11-20T09:00:00Z",
     reading_time_minutes: 4,
+    public_reactions_count: 12,
   }];
   const fetch = t.mock.method(globalThis, "fetch", async (url) => {
     const query = new URL(url).searchParams;
@@ -36,6 +37,7 @@ test("articles are modeled and request parameters and failures are preserved", a
   assert.equal(result[0].url, articles[0].url);
   assert.equal(result[0].publishedAt, "2026-11-20T09:00:00.000Z");
   assert.equal(result[0].readingTime, 4);
+  assert.equal(result[0].reactionCount, 12);
   assert.equal(result[0].getLocalizedProperty("title"), "Article");
 
   fetch.mock.mockImplementation(async () => ({ ok: true, json: async () => [] }));
@@ -54,6 +56,21 @@ test("articles are modeled and request parameters and failures are preserved", a
   const incompleteArticle = new ArticleClass({ title: "No metadata", url: articles[0].url });
   assert.equal(incompleteArticle.publishedAt, null);
   assert.equal(incompleteArticle.readingTime, null);
+  assert.equal(incompleteArticle.reactionCount, 0);
+  for (const public_reactions_count of [null, -1, 1.5, "12", Infinity]) {
+    assert.equal(new ArticleClass({ public_reactions_count }).reactionCount, 0);
+  }
+
+  const rankedArticles = [12, 0, 35, 8].map((public_reactions_count, id) => ({ ...articles[0], id, public_reactions_count }));
+  fetch.mock.mockImplementation(async () => ({ ok: true, json: async () => rankedArticles }));
+  const rankedResult = await PortfolioService.getBlogArticles("name");
+  assert.deepEqual(rankedResult.map(article => article.reactionCount), [35, 12, 8, 0]);
+  assert.deepEqual(rankedArticles.map(article => article.public_reactions_count), [12, 0, 35, 8]);
+  const { default: i18n } = await server.ssrLoadModule("/src/includes/i18n.js");
+  assert.equal(i18n.global.tc("writing.reactions", 0, "en"), "0 reactions");
+  assert.equal(i18n.global.tc("writing.reactions", 1, "en"), "1 reaction");
+  assert.equal(i18n.global.tc("writing.reactions", 35, "en"), "35 reactions");
+  assert.equal(i18n.global.tc("writing.reactions", 35, "ja"), "35 \u30ea\u30a2\u30af\u30b7\u30e7\u30f3");
   fetch.mock.mockImplementation(async () => ({ ok: false, status: 503 }));
   await assert.rejects(PortfolioService.getBlogArticles("name"), /503/);
   fetch.mock.mockImplementation(async () => {

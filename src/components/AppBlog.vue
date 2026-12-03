@@ -22,17 +22,18 @@
             {{ $t("writing.retry") }}
           </v-btn>
         </div>
-        <p v-else-if="!latestArticles.length" class="writing-state" role="status">
+        <p v-else-if="!popularArticles.length" class="writing-state" role="status">
           {{ $t("writing.empty") }}
         </p>
         <ul v-else class="article-list">
-          <li v-for="article in latestArticles" :key="article.id || article.url">
+          <li v-for="article in popularArticles" :key="article.id || article.url">
             <a class="article-link" :href="article.url" target="_blank" rel="noopener noreferrer">
               <h3>{{ article.title }}</h3>
-              <div v-if="article.publishedAt || article.readingTime" class="article-meta">
-                <time v-if="article.publishedAt" :datetime="article.publishedAt">
-                  {{ formatDate(article.publishedAt) }}
-                </time>
+              <div class="article-meta">
+                <span class="article-reactions" role="img" :aria-label="$tc('writing.reactions', article.reactionCount)">
+                  <v-icon icon="mdi-heart-outline" color="primary" size="small" aria-hidden="true" />
+                  {{ article.reactionCount }}
+                </span>
                 <span v-if="article.readingTime">
                   {{ article.readingTime }} {{ $t("blog.min_read") }}
                 </span>
@@ -59,10 +60,8 @@ export default {
     };
   },
   computed: {
-    latestArticles() {
-      return [...this.articles]
-        .sort((a, b) => (Date.parse(b.publishedAt) || 0) - (Date.parse(a.publishedAt) || 0))
-        .slice(0, 3);
+    popularArticles() {
+      return this.articles.slice(0, 3);
     },
   },
   created() {
@@ -77,14 +76,6 @@ export default {
       } catch {
         this.state = "error";
       }
-    },
-    formatDate(value) {
-      return new Intl.DateTimeFormat(this.$i18n.locale === "ja" ? "ja-JP" : "en-US", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        timeZone: "UTC",
-      }).format(new Date(value));
     },
   },
 };
@@ -102,6 +93,7 @@ export default {
 .article-link h3 { max-width: 720px; font-size: 1.1875rem; font-weight: 500; line-height: 1.6; transition: color 150ms ease; }
 .article-link:hover h3 { color: rgb(var(--v-theme-primary)); }
 .article-meta { display: flex; flex-direction: column; flex-shrink: 0; align-items: end; gap: 4px; color: rgb(var(--v-theme-secondary)); font-family: var(--font-mono); font-size: .875rem; }
+.article-reactions { display: inline-flex; align-items: center; gap: 6px; }
 .writing-state { padding: 32px; border: 1px dashed rgb(var(--v-theme-outline)); border-radius: 8px; background: rgb(var(--v-theme-surface)); color: rgb(var(--v-theme-secondary)); }
 .writing-state > p { margin-bottom: 0; }
 @media (max-width: 767px) {

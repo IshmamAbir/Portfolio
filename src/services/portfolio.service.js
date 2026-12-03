@@ -33,7 +33,8 @@ export const PortfolioService = {
     }
     return articles
       .map((article) => new ArticleClass(article))
-      .filter((article) => article.title && article.url);
+      .filter((article) => article.title && article.url)
+      .sort((a, b) => b.reactionCount - a.reactionCount);
   },
 
   async getUserInfo() {
