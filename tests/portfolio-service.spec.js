@@ -22,6 +22,8 @@ test("articles are modeled and request parameters and failures are preserved", a
     published_at: "2026-11-20T09:00:00Z",
     reading_time_minutes: 4,
     public_reactions_count: 12,
+    cover_image: "https://dev-to-uploads.s3.amazonaws.com/uploads/articles/cover.jpg",
+    social_image: "https://dev.to/social-image.png",
   }];
   const fetch = t.mock.method(globalThis, "fetch", async (url) => {
     const query = new URL(url).searchParams;
@@ -38,6 +40,7 @@ test("articles are modeled and request parameters and failures are preserved", a
   assert.equal(result[0].publishedAt, "2026-11-20T09:00:00.000Z");
   assert.equal(result[0].readingTime, 4);
   assert.equal(result[0].reactionCount, 12);
+  assert.equal(result[0].coverImage, articles[0].cover_image);
   assert.equal(result[0].getLocalizedProperty("title"), "Article");
 
   fetch.mock.mockImplementation(async () => ({ ok: true, json: async () => [] }));
@@ -57,6 +60,11 @@ test("articles are modeled and request parameters and failures are preserved", a
   assert.equal(incompleteArticle.publishedAt, null);
   assert.equal(incompleteArticle.readingTime, null);
   assert.equal(incompleteArticle.reactionCount, 0);
+  assert.equal(incompleteArticle.coverImage, "");
+  assert.equal(new ArticleClass({ cover_image: null, social_image: articles[0].social_image }).coverImage, articles[0].social_image);
+  for (const cover_image of [null, 12, "javascript:alert(1)", "data:image/png;base64,invalid"]) {
+    assert.equal(new ArticleClass({ cover_image }).coverImage, "");
+  }
   for (const public_reactions_count of [null, -1, 1.5, "12", Infinity]) {
     assert.equal(new ArticleClass({ public_reactions_count }).reactionCount, 0);
   }

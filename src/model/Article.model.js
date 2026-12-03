@@ -6,6 +6,8 @@ export class ArticleClass extends BaseModel {
     this.id = data.id;
     this.title = typeof data.title === "string" ? data.title.trim() : "";
     this.url = typeof data.url === "string" && /^https?:\/\//i.test(data.url) ? data.url : "";
+    this.coverImage = [data.cover_image, data.social_image]
+      .find((url) => typeof url === "string" && /^https?:\/\//i.test(url)) || "";
     this.reactionCount = Number.isInteger(data.public_reactions_count) && data.public_reactions_count >= 0
       ? data.public_reactions_count
       : 0;

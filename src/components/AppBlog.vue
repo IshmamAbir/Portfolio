@@ -28,7 +28,15 @@
         <ul v-else class="article-list">
           <li v-for="article in popularArticles" :key="article.id || article.url">
             <a class="article-link" :href="article.url" target="_blank" rel="noopener noreferrer">
-              <h3>{{ article.title }}</h3>
+              <div class="article-summary">
+                <div class="article-thumbnail" aria-hidden="true">
+                  <v-img v-if="article.coverImage" :src="article.coverImage" width="100%" height="100%" cover alt="">
+                    <template #error><v-icon icon="mdi-image-outline" /></template>
+                  </v-img>
+                  <v-icon v-else icon="mdi-image-outline" />
+                </div>
+                <h3>{{ article.title }}</h3>
+              </div>
               <div class="article-meta">
                 <span class="article-reactions" role="img" :aria-label="$tc('writing.reactions', article.reactionCount)">
                   <v-icon icon="mdi-heart-outline" color="primary" size="small" aria-hidden="true" />
@@ -90,6 +98,9 @@ export default {
 .article-list li { border-bottom: 1px solid rgb(var(--v-theme-outline)); }
 .article-link { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 26px 16px; color: rgb(var(--v-theme-on-background)); text-decoration: none; transition: background 150ms ease; }
 .article-link:hover { background: rgba(var(--v-theme-on-surface), .025); }
+.article-summary { display: flex; align-items: center; gap: 24px; flex: 1; min-width: 0; }
+.article-thumbnail { display: grid; place-items: center; flex: 0 0 96px; width: 96px; height: 60px; overflow: hidden; border: 1px solid rgb(var(--v-theme-outline)); border-radius: 6px; background: rgb(var(--v-theme-surface)); color: rgb(var(--v-theme-secondary)); }
+.article-thumbnail :deep(.v-img__error) { display: grid; place-items: center; }
 .article-link h3 { max-width: 720px; font-size: 1.1875rem; font-weight: 500; line-height: 1.6; transition: color 150ms ease; }
 .article-link:hover h3 { color: rgb(var(--v-theme-primary)); }
 .article-meta { display: flex; flex-direction: column; flex-shrink: 0; align-items: end; gap: 4px; color: rgb(var(--v-theme-secondary)); font-family: var(--font-mono); font-size: .875rem; }
@@ -99,6 +110,8 @@ export default {
 @media (max-width: 767px) {
   .writing-heading, .article-link { align-items: start; flex-direction: column; }
   .article-link { gap: 12px; padding: 24px 0; }
+  .article-summary { gap: 16px; }
+  .article-thumbnail { flex-basis: 70px; width: 70px; height: 44px; }
   .article-meta { flex-direction: row; flex-wrap: wrap; gap: 8px 20px; }
   .writing-state { padding: 24px; }
 }
