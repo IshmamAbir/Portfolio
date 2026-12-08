@@ -145,6 +145,7 @@
     "role": "My role",
     "technologies": "Technologies",
     "repository": "GitHub repository",
+    "stars": "{count} GitHub stars | {count} GitHub star | {count} GitHub stars",
     "visit": "Visit project"
   },
   "career": {

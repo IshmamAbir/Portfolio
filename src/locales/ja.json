@@ -145,6 +145,7 @@
     "role": "担当したこと",
     "technologies": "使用技術",
     "repository": "GitHubのコード",
+    "stars": "GitHubのスター {count}個",
     "visit": "プロジェクトを見る"
   },
   "career": {

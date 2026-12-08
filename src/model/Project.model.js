@@ -30,6 +30,7 @@ export class ProjectClass extends BaseModel {
     this.architecture = { en: data.architecture_en, ja: data.architecture_ja };
     this.architectureSource = data.architecture_source;
     this.url = data.url;
+    this.starCount = null;
     this.imgUrl = data.img_url;
     this.projectType = data.project_type;
     this.technologyUsed = data.technology_used;

@@ -28,6 +28,10 @@
                 {{ $t("work.repository") }}
                 <span class="d-sr-only">: {{ item.name }}</span>
               </a>
+              <span v-if="item.starCount !== null" class="project-stars" role="img" :aria-label="$tc('work.stars', item.starCount)">
+                <v-icon icon="mdi-star-outline" color="primary" size="small" aria-hidden="true" />
+                {{ item.starCount }}
+              </span>
             </div>
           </div>
 
@@ -50,10 +54,16 @@
               <p class="project-kind">{{ getProjectType(item.projectType) }}</p>
               <h3>{{ item.name }}</h3>
               <p class="project-summary">{{ item.getLocalizedProperty("summary") }}</p>
-              <button type="button" class="text-link project-details" @click="openProject(item, $event)">
-                {{ $t("work.details") }}
-                <span class="d-sr-only">: {{ item.name }}</span>
-              </button>
+              <div class="project-actions">
+                <button type="button" class="text-link project-details" @click="openProject(item, $event)">
+                  {{ $t("work.details") }}
+                  <span class="d-sr-only">: {{ item.name }}</span>
+                </button>
+                <span v-if="item.starCount !== null" class="project-stars" role="img" :aria-label="$tc('work.stars', item.starCount)">
+                  <v-icon icon="mdi-star-outline" color="primary" size="small" aria-hidden="true" />
+                  {{ item.starCount }}
+                </span>
+              </div>
             </div>
           </article>
         </div>
@@ -81,7 +91,12 @@ export default {
     },
     otherProjects() { return this.projectList.filter((item) => !item.featured); },
   },
-  async created() { this.projectList = await PortfolioService.getProjects(); },
+  async created() {
+    this.projectList = await PortfolioService.getProjects();
+    await Promise.all(this.projectList.map(async (project) => {
+      project.starCount = await PortfolioService.getProjectStarCount(project.url);
+    }));
+  },
   methods: {
     assetUrl,
     getProjectType(code) { return this.$t(`project_type.${code.toLowerCase()}`); },
@@ -119,6 +134,7 @@ export default {
 .technology-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 24px; }
 .technology-list li { font-family: var(--font-mono); font-size: .875rem; padding: 3px 8px; border: 1px solid rgb(var(--v-theme-outline)); border-radius: 4px; }
 .project-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
+.project-stars { display: inline-flex; align-items: center; gap: 6px; color: rgb(var(--v-theme-secondary)); font-family: var(--font-mono); font-size: .875rem; }
 .project-details, .repository-link { display: inline-flex; align-items: center; min-height: 44px; text-align: start; color: rgb(var(--v-theme-primary)); cursor: pointer; text-decoration: underline; font-size: .9375rem; }
 .project-toggle { margin-top: 32px; }
 .more-projects { padding-top: 40px; }
@@ -129,7 +145,7 @@ export default {
 .archive-project-content { display: flex; flex-direction: column; align-items: start; flex: 1; padding: 24px; }
 .archive-project h3 { font-size: 1.25rem; margin-bottom: 16px; }
 .archive-project .project-kind { margin-bottom: 12px; }
-.archive-project .project-details { margin-top: auto; }
+.archive-project .project-actions { margin-top: auto; }
 @media (max-width: 959px) {
   .featured-project { gap: 32px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .other-projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
