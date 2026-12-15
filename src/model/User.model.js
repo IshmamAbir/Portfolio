@@ -8,6 +8,7 @@ export class UserInfoClass extends BaseModel {
    * @property {string} email - The user's email
    * @property {string} backgrounImage - The URL of the user's background image
    * @property {string} centerImage - The URL of the user's center image
+   * @property {string} centerImageDark - The URL of the user's dark-theme portrait
    * @property {string} sidebarImage - The URL of the user's sidebar image
    * @property {string} bottomImage - The URL of the user's bottom image
    * @property {Object} fullName - The user's full name in both English and Japanese
@@ -22,6 +23,7 @@ export class UserInfoClass extends BaseModel {
     this.email = data.email;
     this.backgroundImage = data.background_image;
     this.centerImage = data.center_image;
+    this.centerImageDark = data.center_image_dark || data.center_image;
     this.sidebarImage = data.sidebar_image;
     this.bottomImage = data.bottom_image;
     this.cv = data.cv;

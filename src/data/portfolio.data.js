@@ -1,3 +1,6 @@
+import blueprintLight from "@/assets/images/blueprint-light.png";
+import blueprintDark from "@/assets/images/blueprint-dark.png";
+
 // copied from AppSkillsCertificationAchievements.vue
 export const technicalSkills = [
   { name: "Java", percentage: 90 },
@@ -235,7 +238,8 @@ export const userData = {
     ],
   },
   background_image: "files/bg-cover.jpg",
-  center_image: "files/ishmam.jpeg",
+  center_image: blueprintLight,
+  center_image_dark: blueprintDark,
   sidebar_image: "files/ishmam_sidebar.jpg",
   bottom_image: "files/contact/bottom_image.jpg",
   cv: "files/cv/ishmam_cv.pdf",

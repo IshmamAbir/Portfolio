@@ -9,7 +9,7 @@
       </div>
       <div class="about-introduction">
         <figure v-if="user" class="profile-portrait blueprint-grid">
-          <img :src="assetUrl(user.centerImage)" :alt="$t('ui.portrait_alt')" width="320" height="400" loading="lazy" />
+          <img :src="portraitImage" :alt="$t('ui.portrait_alt')" width="320" height="400" loading="lazy" />
           <figcaption>{{ user.getLocalizedProperty("fullName") }}</figcaption>
         </figure>
         <div>
@@ -82,7 +82,6 @@
 import { mapState } from "pinia";
 import { useUserStore } from "@/stores/user.store";
 import { PortfolioService } from "@/services/portfolio.service";
-import { assetUrl } from "@/includes/assets";
 
 export default {
   name: "AppSkillsCertificationAchievements",
@@ -100,8 +99,10 @@ export default {
   },
   computed: {
     ...mapState(useUserStore, ["user"]),
+    portraitImage() {
+      return this.$vuetify.theme.current.dark ? this.user.centerImageDark : this.user.centerImage;
+    },
   },
-  methods: { assetUrl },
   async created() {
     [this.certificationList, this.achievementList] = await Promise.all([
       PortfolioService.getCertifications(),
@@ -116,7 +117,7 @@ export default {
 .file-label > span + span { color: rgb(var(--v-theme-secondary)); }
 .about-introduction { display: grid; grid-template-columns: 192px minmax(0, 1fr); gap: 48px; align-items: center; max-width: 900px; }
 .profile-portrait { margin: 0; padding: 10px; border: 1px solid rgb(var(--v-theme-outline)); border-radius: 8px; }
-.profile-portrait img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 32%; border-radius: 4px; filter: saturate(.6); }
+.profile-portrait img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 32%; border-radius: 4px; }
 .profile-portrait figcaption { margin-top: 10px; color: rgb(var(--v-theme-secondary)); font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
 .personal-note { margin-top: 20px; color: rgb(var(--v-theme-secondary)); line-height: 1.8; }
 .capabilities { margin-block: 48px; }
