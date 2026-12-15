@@ -64,7 +64,7 @@ export default {
 .file-label { display: flex; flex-wrap: wrap; gap: .75rem; }
 .file-label > span + span { color: rgb(var(--v-theme-secondary)); }
 .career-list { border-top: 1px solid rgb(var(--v-theme-outline)); }
-.career-entry { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 24px; border-bottom: 1px solid rgb(var(--v-theme-outline)); }
+.career-entry { content-visibility: auto; contain-intrinsic-size: auto 240px; display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 24px; border-bottom: 1px solid rgb(var(--v-theme-outline)); }
 .career-meta { padding-block: 28px; color: rgb(var(--v-theme-secondary)); font-family: var(--font-mono); font-size: .875rem; line-height: 1.8; }
 .career-meta p { margin: 0; }
 .career-dates { color: rgb(var(--v-theme-on-surface)); margin-bottom: 6px !important; }

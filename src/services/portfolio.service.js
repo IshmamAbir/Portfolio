@@ -1,4 +1,3 @@
-/* eslint-env browser */
 // Portfolio content is local; articles and repository stars use public APIs.
 
 import {

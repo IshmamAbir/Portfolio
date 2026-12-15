@@ -1,4 +1,3 @@
-/* eslint-env node, es2021 */
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { createServer: createHttpServer } = require("node:http");
@@ -7,7 +6,7 @@ test("routed navigation preserves profile anchors, defers focus, and restores hi
   const { createServer } = await import("vite");
   const server = await createServer({
     server: { middlewareMode: true, hmr: { server: createHttpServer() } },
-    optimizeDeps: { disabled: true },
+    optimizeDeps: { noDiscovery: true, include: [] },
   });
   t.after(() => server.close());
   const { redirectProfileAnchors, scrollBehavior } = await server.ssrLoadModule("/src/router/navigation.js");

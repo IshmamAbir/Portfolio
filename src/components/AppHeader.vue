@@ -43,7 +43,7 @@ export default {
   components: { AppLanguageSelector },
   data: () => ({ menuOpen: false }),
   computed: {
-    dark() { return this.$vuetify.theme.global.current.dark; },
+    dark() { return this.$vuetify.theme.current.dark; },
     navigation() {
       return [
         { id: "work", to: { name: "home", hash: "#project" } },
@@ -61,7 +61,7 @@ export default {
   methods: {
     toggleTheme() {
       const theme = this.dark ? "light" : "dark";
-      this.$vuetify.theme.global.name = theme;
+      this.$vuetify.theme.change(theme);
       savePreference("portfolio-theme", theme);
     },
   },

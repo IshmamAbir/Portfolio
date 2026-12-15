@@ -1,4 +1,3 @@
-/* eslint-env node */
 const fs = require("node:fs");
 
 fs.cpSync("files", "dist/files", { recursive: true });

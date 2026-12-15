@@ -1,3 +1,17 @@
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
 :root {
   --font-sans: "DM Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
   --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Yu Gothic", monospace;
@@ -45,6 +59,22 @@ p { margin: 0 0 1em; }
 .v-dialog--fullscreen .v-overlay__content { max-width: 100%; }
 .v-chip { font-family: var(--font-mono); font-size: .875rem !important; }
 .v-btn { text-transform: none; letter-spacing: 0; font-weight: 500; }
+/* Keep the Vuetify utilities used here, without the full generated utility pack. */
+.mt-4 { margin-top: 16px !important; }
+.elevation-0 { box-shadow: none !important; }
+.rounded-lg { border-radius: 8px !important; }
+.rounded-sm { border-radius: 2px !important; }
+.d-sr-only {
+  border: 0 !important;
+  clip: rect(0, 0, 0, 0) !important;
+  height: 1px !important;
+  width: 1px !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  position: absolute !important;
+  white-space: nowrap !important;
+}
 @media (max-width: 959px) {
   .section { padding-block: 64px; }
   .section-header { align-items: start; flex-direction: column; gap: 16px; margin-bottom: 32px; }

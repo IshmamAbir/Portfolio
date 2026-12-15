@@ -10,7 +10,7 @@
       </div>
 
       <div class="featured-projects">
-        <article v-for="item in featuredProjects" :key="item.id" class="featured-project">
+        <article v-for="item in featuredProjects" :key="item.id" v-intersect.once="{ handler: (visible) => visible && loadStars(item), options: { rootMargin: '200px' } }" class="featured-project">
           <div class="project-copy">
             <p class="project-kind">{{ getProjectType(item.projectType) }}</p>
             <h3>{{ item.name }}</h3>
@@ -28,7 +28,7 @@
                 {{ $t("work.repository") }}
                 <span class="d-sr-only">: {{ item.name }}</span>
               </a>
-              <span v-if="item.starCount !== null" class="project-stars" role="img" :aria-label="$tc('work.stars', item.starCount)">
+              <span v-if="item.starCount !== null" class="project-stars" role="img" :aria-label="$t('work.stars', item.starCount)">
                 <v-icon icon="mdi-star-outline" color="primary" size="small" aria-hidden="true" />
                 {{ item.starCount }}
               </span>
@@ -48,7 +48,7 @@
       <div v-if="showAll" id="other-projects" class="more-projects">
         <h3 class="more-heading">{{ $t("work.more_title") }}</h3>
         <div class="other-projects-grid">
-          <article v-for="item in otherProjects" :key="item.id" class="archive-project">
+          <article v-for="item in otherProjects" :key="item.id" v-intersect.once="{ handler: (visible) => visible && loadStars(item), options: { rootMargin: '200px' } }" class="archive-project">
             <img v-if="item.imgUrl" :src="assetUrl(item.imgUrl)" alt="" loading="lazy" class="project-image" />
             <div class="archive-project-content">
               <p class="project-kind">{{ getProjectType(item.projectType) }}</p>
@@ -59,7 +59,7 @@
                   {{ $t("work.details") }}
                   <span class="d-sr-only">: {{ item.name }}</span>
                 </button>
-                <span v-if="item.starCount !== null" class="project-stars" role="img" :aria-label="$tc('work.stars', item.starCount)">
+                <span v-if="item.starCount !== null" class="project-stars" role="img" :aria-label="$t('work.stars', item.starCount)">
                   <v-icon icon="mdi-star-outline" color="primary" size="small" aria-hidden="true" />
                   {{ item.starCount }}
                 </span>
@@ -93,11 +93,11 @@ export default {
   },
   async created() {
     this.projectList = await PortfolioService.getProjects();
-    await Promise.all(this.projectList.map(async (project) => {
-      project.starCount = await PortfolioService.getProjectStarCount(project.url);
-    }));
   },
   methods: {
+    async loadStars(project) {
+      project.starCount = await PortfolioService.getProjectStarCount(project.url);
+    },
     assetUrl,
     getProjectType(code) { return this.$t(`project_type.${code.toLowerCase()}`); },
     openProject(item, event) {
@@ -112,6 +112,8 @@ export default {
 <style scoped>
 .featured-projects { border-top: 1px solid rgb(var(--v-theme-outline)); }
 .featured-project {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   align-items: center;
@@ -151,7 +153,7 @@ export default {
   .other-projects-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
-  .featured-project { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 32px; }
+  .featured-project { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 32px; contain-intrinsic-size: auto 1300px; }
 }
 @media (max-width: 599px) {
   .other-projects-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }

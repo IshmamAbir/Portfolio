@@ -12,7 +12,7 @@
 
 <script>
 import { defineAsyncComponent } from "vue";
-import { mapActions, mapState } from "pinia";
+import { mapState } from "pinia";
 import AppFooter from "@/components/AppFooter.vue";
 import AppHeader from "@/components/AppHeader.vue";
 import { useUserStore } from "@/stores/user.store";
@@ -25,7 +25,7 @@ export default {
   data: () => ({ showCv: false, cvLoaded: false, cvActivator: null }),
   computed: { ...mapState(useUserStore, ["user"]) },
   watch: {
-    "$vuetify.theme.global.name": {
+    "$vuetify.theme.name": {
       immediate: true,
       handler(theme) {
         document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#0B1625" : "#FCFBF8");
@@ -44,9 +44,7 @@ export default {
       handler() { this.updateMetadata(); },
     },
   },
-  created() { this.fetchUserInfo(); },
   methods: {
-    ...mapActions(useUserStore, ["fetchUserInfo"]),
     assetUrl,
     updateMetadata() {
       const prefix = this.$route.name === "about" ? "about_content" : "ui";

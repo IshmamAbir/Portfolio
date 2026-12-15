@@ -1,5 +1,5 @@
 <template>
-  <section id="blog" class="section writing-section" aria-labelledby="writing-title">
+  <section id="blog" v-intersect.once="{ handler: onIntersect, options: { rootMargin: '200px' } }" class="section writing-section" aria-labelledby="writing-title">
     <div class="site-container">
       <div class="writing-heading">
         <div>
@@ -38,7 +38,7 @@
                 <h3>{{ article.title }}</h3>
               </div>
               <div class="article-meta">
-                <span class="article-reactions" role="img" :aria-label="$tc('writing.reactions', article.reactionCount)">
+                <span class="article-reactions" role="img" :aria-label="$t('writing.reactions', article.reactionCount)">
                   <v-icon icon="mdi-heart-outline" color="primary" size="small" aria-hidden="true" />
                   {{ article.reactionCount }}
                 </span>
@@ -72,10 +72,8 @@ export default {
       return this.articles.slice(0, 3);
     },
   },
-  created() {
-    this.loadArticles();
-  },
   methods: {
+    onIntersect(visible) { if (visible) this.loadArticles(); },
     async loadArticles() {
       this.state = "loading";
       try {

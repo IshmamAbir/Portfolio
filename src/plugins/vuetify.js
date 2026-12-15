@@ -1,9 +1,10 @@
-import "@mdi/font/css/materialdesignicons.css";
 import "vuetify/styles";
 import { createVuetify } from "vuetify";
 import { initialTheme } from "@/includes/preferences";
+import { icons } from "./icons";
 
 export default createVuetify({
+  icons,
   theme: {
     defaultTheme: initialTheme(),
     themes: {

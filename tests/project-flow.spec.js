@@ -1,4 +1,3 @@
-/* eslint-env node, es2021 */
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { createServer: createHttpServer } = require("node:http");
@@ -7,20 +6,20 @@ test("project sketches retain localized paths, alternative outcomes, and the ema
   const { createServer } = await import("vite");
   const server = await createServer({
     server: { middlewareMode: true, hmr: { server: createHttpServer() } },
-    optimizeDeps: { disabled: true },
+    optimizeDeps: { noDiscovery: true, include: [] },
   });
   t.after(() => server.close());
   const { PortfolioService } = await server.ssrLoadModule("/src/services/portfolio.service.js");
   const { ProjectClass } = await server.ssrLoadModule("/src/model/Project.model.js");
   const { default: i18n } = await server.ssrLoadModule("/src/includes/i18n.js");
-  const originalLocale = i18n.global.locale;
-  t.after(() => { i18n.global.locale = originalLocale; });
+  const originalLocale = i18n.global.locale.value;
+  t.after(() => { i18n.global.locale.value = originalLocale; });
   const projects = await PortfolioService.getProjects();
   const featured = projects.filter(project => project.featured);
   assert.equal(featured.length, 3);
 
   for (const locale of ["en", "ja"]) {
-    i18n.global.locale = locale;
+    i18n.global.locale.value = locale;
     for (const project of featured) {
       const flow = project.getLocalizedProperty("architecture");
       assert.equal(flow, project.architecture[locale]);

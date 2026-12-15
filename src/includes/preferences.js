@@ -1,4 +1,3 @@
-/* eslint-env browser */
 export function readPreference(key, allowed, fallback) {
   try {
     const value = globalThis.localStorage?.getItem(key);

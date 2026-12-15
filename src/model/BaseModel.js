@@ -16,7 +16,7 @@ export class BaseModel {
   getLocalizedProperty(propertyName) {
     const value = this[propertyName];
     if (value && typeof value === "object") {
-      return value[i18n.global.locale] || value["en"]; // Fallback to English
+      return value[i18n.global.locale.value] || value["en"]; // Fallback to English
     }
     return value; // Return as is if not an i18n object
   }

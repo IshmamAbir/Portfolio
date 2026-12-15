@@ -1,4 +1,3 @@
-/* eslint-env node, es2021 */
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { createServer: createHttpServer } = require("node:http");
@@ -7,7 +6,7 @@ test("project stars cache for one hour and tolerate API and storage failures", a
   const { createServer } = await import("vite");
   const server = await createServer({
     server: { middlewareMode: true, hmr: { server: createHttpServer() } },
-    optimizeDeps: { disabled: true },
+    optimizeDeps: { noDiscovery: true, include: [] },
   });
   t.after(() => server.close());
   const { PortfolioService } = await server.ssrLoadModule("/src/services/portfolio.service.js");
@@ -94,7 +93,7 @@ test("project stars cache for one hour and tolerate API and storage failures", a
   assert.equal(await PortfolioService.getProjectStarCount(url), 24);
 
   const { default: i18n } = await server.ssrLoadModule("/src/includes/i18n.js");
-  assert.equal(i18n.global.tc("work.stars", 0, "en"), "0 GitHub stars");
-  assert.equal(i18n.global.tc("work.stars", 1, "en"), "1 GitHub star");
-  assert.equal(i18n.global.tc("work.stars", 24, "ja"), "GitHub\u306e\u30b9\u30bf\u30fc 24\u500b");
+  assert.equal(i18n.global.t("work.stars", 0, { locale: "en" }), "0 GitHub stars");
+  assert.equal(i18n.global.t("work.stars", 1, { locale: "en" }), "1 GitHub star");
+  assert.equal(i18n.global.t("work.stars", 24, { locale: "ja" }), "GitHub\u306e\u30b9\u30bf\u30fc 24\u500b");
 });

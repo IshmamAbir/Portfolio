@@ -1,4 +1,3 @@
-/* eslint-env node, es2021 */
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { createServer: createHttpServer } = require("node:http");
@@ -8,7 +7,7 @@ test("articles are modeled and request parameters and failures are preserved", a
   const server = await createServer({
     server: { middlewareMode: true, hmr: { server: createHttpServer() } },
     // This SSR check must not rewrite a running dev server's browser cache.
-    optimizeDeps: { disabled: true },
+    optimizeDeps: { noDiscovery: true, include: [] },
   });
   t.after(() => server.close());
   const { PortfolioService } = await server.ssrLoadModule(
@@ -75,10 +74,10 @@ test("articles are modeled and request parameters and failures are preserved", a
   assert.deepEqual(rankedResult.map(article => article.reactionCount), [35, 12, 8, 0]);
   assert.deepEqual(rankedArticles.map(article => article.public_reactions_count), [12, 0, 35, 8]);
   const { default: i18n } = await server.ssrLoadModule("/src/includes/i18n.js");
-  assert.equal(i18n.global.tc("writing.reactions", 0, "en"), "0 reactions");
-  assert.equal(i18n.global.tc("writing.reactions", 1, "en"), "1 reaction");
-  assert.equal(i18n.global.tc("writing.reactions", 35, "en"), "35 reactions");
-  assert.equal(i18n.global.tc("writing.reactions", 35, "ja"), "35 \u30ea\u30a2\u30af\u30b7\u30e7\u30f3");
+  assert.equal(i18n.global.t("writing.reactions", 0, { locale: "en" }), "0 reactions");
+  assert.equal(i18n.global.t("writing.reactions", 1, { locale: "en" }), "1 reaction");
+  assert.equal(i18n.global.t("writing.reactions", 35, { locale: "en" }), "35 reactions");
+  assert.equal(i18n.global.t("writing.reactions", 35, { locale: "ja" }), "35 \u30ea\u30a2\u30af\u30b7\u30e7\u30f3");
   fetch.mock.mockImplementation(async () => ({ ok: false, status: 503 }));
   await assert.rejects(PortfolioService.getBlogArticles("name"), /503/);
   fetch.mock.mockImplementation(async () => {
@@ -91,15 +90,15 @@ test("the profile models localized AI areas and supports fallback and optional c
   const { createServer } = await import("vite");
   const server = await createServer({
     server: { middlewareMode: true, hmr: { server: createHttpServer() } },
-    optimizeDeps: { disabled: true },
+    optimizeDeps: { noDiscovery: true, include: [] },
   });
   t.after(() => server.close());
   const { PortfolioService } = await server.ssrLoadModule("/src/services/portfolio.service.js");
   const { UserInfoClass } = await server.ssrLoadModule("/src/model/User.model.js");
   const { userData } = await server.ssrLoadModule("/src/data/portfolio.data.js");
   const { default: i18n } = await server.ssrLoadModule("/src/includes/i18n.js");
-  const originalLocale = i18n.global.locale;
-  t.after(() => { i18n.global.locale = originalLocale; });
+  const originalLocale = i18n.global.locale.value;
+  t.after(() => { i18n.global.locale.value = originalLocale; });
 
   const user = await PortfolioService.getUserInfo();
   assert.ok(user instanceof UserInfoClass);
@@ -109,7 +108,7 @@ test("the profile models localized AI areas and supports fallback and optional c
     ["Ollama", "oMLX", "MLX", "Gemma", "Qwen"],
   ];
   for (const locale of ["en", "ja"]) {
-    i18n.global.locale = locale;
+    i18n.global.locale.value = locale;
     const workbench = user.getLocalizedProperty("aiWorkbench");
     assert.equal(workbench, userData[`ai_workbench_${locale}`]);
     assert.ok(workbench.introduction.length > 0);

@@ -8,29 +8,20 @@
       </div>
       <v-card-text class="pdf-body">
         <p class="pdf-fallback">{{ $t("ui.pdf_error") }} <a :href="pdfPath" target="_blank" rel="noopener noreferrer">{{ $t("ui.open_pdf") }}</a></p>
-        <vue-pdf-app v-if="open" class="pdf-preview" page-scale="page-fit" :pdf="pdfPath" :config="config" />
+        <iframe v-if="open" class="pdf-preview" :src="`${pdfPath}#view=FitH`" :title="$t('ui.cv')" />
       </v-card-text>
     </v-card>
   </v-dialog>
 </template>
 <script>
-import VuePdfApp from "vue3-pdf-app";
-import "vue3-pdf-app/dist/icons/main.css";
 export default {
   name: "PdfViewer",
-  components: { VuePdfApp },
   props: {
     pdfPath: { type: String, required: true },
     modelValue: { type: Boolean, default: false },
     activator: { type: Object, default: null },
   },
   emits: ["update:modelValue"],
-  data: () => ({
-    config: {
-      secondaryToolbar: { secondaryOpenFile: false, secondaryPrint: false, secondaryDownload: false, secondaryViewBookmark: false },
-      toolbar: { toolbarViewerRight: { openFile: false, print: false, download: false, viewBookmark: false } },
-    },
-  }),
   computed: {
     open: {
       get() { return this.modelValue; },
@@ -45,7 +36,7 @@ export default {
 .pdf-toolbar h2 { flex: 1; font-family: var(--font-mono); font-size: 1rem; }
 .pdf-body { display: flex; flex-direction: column; min-height: 0; padding: 16px !important; }
 .pdf-fallback { color: rgb(var(--v-theme-secondary)); font-size: .875rem; }
-.pdf-preview { flex: 1; min-height: 300px; height: 65dvh; }
+.pdf-preview { flex: 1; width: 100%; min-height: 300px; height: 65dvh; border: 0; }
 @media (max-width: 599px) {
   .pdf-card { height: 100dvh; border-radius: 0; }
   .pdf-toolbar { padding: 12px 16px; flex-wrap: wrap; }
