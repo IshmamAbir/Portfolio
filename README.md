@@ -25,13 +25,15 @@ Images and the CV are kept in `files/`, which is copied into the production buil
 
 The homepage contains the introduction, projects, experience, AI Workbench, writing, and contact. The complete profile and education live at `/Portfolio/about/`. The build also writes `dist/about/index.html` so direct visits and refreshes work on a static host. Old homepage anchors `#about`, `#skills`, and `#educations` redirect to the matching section on the About page. Header links return to homepage sections from either page.
 
+Unknown routes show a themed English/Japanese 404 page with a homepage link and keep the requested URL. The build writes `dist/404.html` for GitHub Pages to serve on direct requests to missing pages. Client-side navigation uses the same catch-all view; displaying that view does not itself set an HTTP status. Local Vite preview may return its SPA shell with HTTP 200 for unknown paths, so check the deployed host separately for real 404 responses.
+
 The contact section uses email and LinkedIn links. It does not require a contact-form backend. Search indexing remains disabled by the existing `noindex` metadata until a separate release decision.
 
 ## Main components
 
 | Area | Components |
 | --- | --- |
-| Layout and navigation | `App.vue`, `AppHeader.vue`, `AppFooter.vue`, `HomeView.vue` |
+| Layout and navigation | `App.vue`, `AppHeader.vue`, `AppFooter.vue`, `HomeView.vue`, `NotFoundView.vue` |
 | Introduction and CV | `AppSlider.vue`, `PdfViewer.vue` |
 | Work and experience | `AppProjects.vue`, `ProjectPopup.vue`, `AppJobExperience.vue`, `JobDescriptionPopup.vue` |
 | About and education | `AboutView.vue`, `AppSkillsCertificationAchievements.vue`, `AppEducation.vue` |
@@ -53,7 +55,7 @@ Open the URL printed by Vite, normally `http://localhost:5173/Portfolio/`. The d
 | Command | Purpose |
 | --- | --- |
 | `npm run dev` | Start the development server. |
-| `npm run build` | Build into `dist/`, copy `files/`, and create the static About entry. |
+| `npm run build` | Build into `dist/`, copy `files/`, and create the static About and 404 entries. |
 | `npm run preview` or `npm run serve` | Preview the production build locally. |
 | `npm test` | Run Node tests for article/profile modeling, preferences, routed focus, legacy anchors, and failure handling. |
 | `npm run lint` | Run ESLint and automatically fix supported issues. |

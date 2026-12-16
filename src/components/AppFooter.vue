@@ -26,6 +26,9 @@ export default {
     ...mapState(useUserStore, ["user"]),
     professionalSocials() { return this.socials.filter(item => ["GitHub", "LinkedIn"].includes(item.title)); },
     backToTop() {
+      if (this.$route.name === "not-found") {
+        return { path: this.$route.path, query: this.$route.query, hash: "#main-content" };
+      }
       return this.$route.name === "about"
         ? { name: "about", hash: "#about" }
         : { name: "home", hash: "#home" };

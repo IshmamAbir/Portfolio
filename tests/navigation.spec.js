@@ -16,6 +16,7 @@ test("routed navigation preserves profile anchors, defers focus, and restores hi
       name: "about", hash, query, replace: true,
     });
     assert.equal(redirectProfileAnchors({ name: "about", hash, query }), undefined);
+    assert.equal(redirectProfileAnchors({ name: "not-found", hash, query }), undefined);
   }
   assert.equal(redirectProfileAnchors({ name: "home", hash: "#project", query }), undefined);
 

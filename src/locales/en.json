@@ -1,4 +1,11 @@
 {
+  "not_found": {
+    "title": "Page not found",
+    "description": "Check the address, or return to the homepage to find what you need.",
+    "home": "Go to homepage",
+    "page_title": "Page not found (404) — Ishmam Abir Chowdhury",
+    "page_description": "The page you requested could not be found. Explore projects and experience from the homepage."
+  },
   "agent_flow": {
     "caption": "Agent workflow sketch",
     "context": "Context",

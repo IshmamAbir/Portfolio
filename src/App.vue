@@ -47,7 +47,7 @@ export default {
   methods: {
     assetUrl,
     updateMetadata() {
-      const prefix = this.$route.name === "about" ? "about_content" : "ui";
+      const prefix = { about: "about_content", "not-found": "not_found" }[this.$route.name] || "ui";
       document.title = this.$t(prefix + ".page_title");
       document.querySelector('meta[name="description"]')?.setAttribute("content", this.$t(prefix + ".page_description"));
     },
