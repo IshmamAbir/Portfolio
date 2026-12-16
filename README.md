@@ -59,6 +59,7 @@ Open the URL printed by Vite, normally `http://localhost:5173/Portfolio/`. The d
 | `npm run preview` or `npm run serve` | Preview the production build locally. |
 | `npm test` | Run Node tests for models, API failure handling, star caching, preferences, navigation, project flows, SVG coverage, and compiled translations. |
 | `npm run lint` | Run ESLint and automatically fix supported issues. |
+| `npm run lint:check` | Check lint without changing files; used by CI. |
 | `npx --no-install eslint .` | Check lint without changing files, using the installed ESLint and `eslint.config.mjs`. |
 | `npm run deploy` | Build and publish `dist/` using the existing GitHub Pages configuration. |
 
@@ -66,4 +67,8 @@ For visual verification, check desktop and mobile layouts in both themes and lan
 
 The [coding standards plan](coding_standards_plan.md) records the current conventions and remaining work. The [performance report](docs/performance-report.md) separates historical measurements from the delivery-polish verification.
 
-The GitHub Actions workflow in `.github/workflows/deploy.yml` retains the existing build-and-deploy behavior on pushes to `main`. Local redesign work does not publish a deployment automatically.
+The workflow in `.github/workflows/deploy.yml` runs the **Portfolio checks** job on pull requests targeting `main` and pushes to `main`: locked dependency installation, Node tests, read-only lint, production build, and checks for the homepage, direct About entry, 404 entry, and CV. A failure stops the job before publishing. Pull requests validate only; the deploy step runs only on a successful push to `main`, publishing that checked build to `gh-pages` with the existing `GH_TOKEN` and `EMAIL` secrets. The workflow uses Node 22, caches npm downloads, and cancels superseded runs for the same ref.
+
+To enforce this before merging, select **Portfolio checks** as a [required status check](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging) in the GitHub ruleset or branch protection for `main` after the workflow has reported a run. Adding a workflow alone does not prevent an unchecked merge. Repository settings, secrets, and hosted behavior require separate verification.
+
+After deployment, check the configured public URL: homepage and navigation; a pasted `/Portfolio/about/` URL and hard refresh; the CV preview/direct link; font, image, and script responses under `/Portfolio/`; and a nonexistent nested route that retains its URL and returns HTTP 404. The existing `noindex` metadata remains until an explicit indexing decision. Local build/browser checks do not establish that these hosted checks have passed.

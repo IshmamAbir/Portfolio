@@ -11,6 +11,7 @@
     "postbuild": "node scripts/postbuild.cjs",
     "test": "node --test tests/*.spec.js",
     "lint": "eslint . --fix",
+    "lint:check": "eslint .",
     "dev": "vite",
     "preview": "vite preview",
     "predeploy": "npm run build",
