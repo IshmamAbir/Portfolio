@@ -9,11 +9,11 @@ Ishmam Abir Chowdhury's bilingual engineering portfolio, built with Vue 3, Vueti
 - A responsive top navigation with a mobile drawer and links to Work, Experience, AI, About, Blog, and Contact.
 - English and Japanese content, with language and light/dark theme preferences saved when browser storage is available. The default theme is light; the initial language follows the browser.
 - A static Go profile panel, three diagram-led Go case studies, an expandable full project list, and accessible project and role dialogs.
-- An engineering changelog and a dedicated About page with a portrait, specification-style skills, a full-profile expansion, education summaries, certifications, and achievements.
-- The latest three DEV articles, including loading, empty, error, and retry states.
+- A dedicated About page with theme-matched portraits, specification-style skills, a full-profile expansion, education summaries, certifications, and achievements.
+- The three most popular articles from the DEV API response, including loading, empty, error, and retry states.
 - A responsive CV preview with a direct PDF link, plus email and LinkedIn contact actions.
 
-The application uses Vue's Options API, Pinia Option Stores, and Vue I18n. Vuetify provides flat themed controls, dialogs, expansion panels, and icons. Layout and presentation styles live in `src/assets/css/site.css` and scoped component styles. DM Sans and JetBrains Mono are loaded through Google Fonts with system and Japanese fallbacks. Architecture sketches are lightweight responsive HTML/CSS, with no diagram library.
+The application uses Vue's Options API, Pinia Option Stores, and Vue I18n. Vuetify provides flat themed controls, dialogs, expansion panels, and icons. Layout and presentation styles live in `src/assets/css/site.css` and scoped component styles. DM Sans and JetBrains Mono are self-hosted in `public/fonts/`, with system and Japanese fallbacks. Icons use local SVG paths. Architecture sketches are lightweight responsive HTML/CSS, with no diagram library.
 
 ## Content and configuration
 
@@ -21,7 +21,7 @@ Portfolio content lives in `src/data/portfolio.data.js`. Services in `src/servic
 
 `src/data/site.data.js` contains the DEV username and optional blog URL. Leave `blogUrl` empty to keep navigation linked to the on-page article section. Set it to the real blog subdomain when that site is ready. This repository does not create or deploy a separate blog.
 
-Images and the CV are kept in `files/`, which is copied into the production build. `src/includes/assets.js` resolves local asset URLs against the configured deployment base.
+Project images and the CV are kept in `files/`, which is copied into the production build. `src/includes/assets.js` resolves these URLs against the configured deployment base. The About portraits use 400 px WebP assets imported from `src/assets/images/`; Vite generates their base-aware URLs. The PNG masters and [portrait concept notes](portrait-concepts/README.md) remain available for future exports.
 
 The homepage contains the introduction, projects, experience, AI Workbench, writing, and contact. The complete profile and education live at `/Portfolio/about/`. The build also writes `dist/about/index.html` so direct visits and refreshes work on a static host. Old homepage anchors `#about`, `#skills`, and `#educations` redirect to the matching section on the About page. Header links return to homepage sections from either page.
 
@@ -41,14 +41,14 @@ The contact section uses email and LinkedIn links. It does not require a contact
 
 ## Local development
 
-Use Node.js 22 and npm. Install the locked dependencies, then start Vite:
+Use a Node.js version supported by `package.json` (`^22.13.0 || >=24.0.0`) and npm. The deployment workflow uses Node 22. Install the locked dependencies, then start Vite:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite, normally `http://localhost:5173/Portfolio/`. The deployment base is `/Portfolio/`, configured in `vite.config.js`.
+Open the URL printed by Vite, normally `http://localhost:5173/Portfolio/`. The deployment base is `/Portfolio/`, configured in `vite.config.mjs`. On Windows, use `npm.cmd`/`npx.cmd` if PowerShell blocks the `.ps1` launchers.
 
 ## Scripts and verification
 
@@ -57,11 +57,13 @@ Open the URL printed by Vite, normally `http://localhost:5173/Portfolio/`. The d
 | `npm run dev` | Start the development server. |
 | `npm run build` | Build into `dist/`, copy `files/`, and create the static About and 404 entries. |
 | `npm run preview` or `npm run serve` | Preview the production build locally. |
-| `npm test` | Run Node tests for article/profile modeling, preferences, routed focus, legacy anchors, and failure handling. |
+| `npm test` | Run Node tests for models, API failure handling, star caching, preferences, navigation, project flows, SVG coverage, and compiled translations. |
 | `npm run lint` | Run ESLint and automatically fix supported issues. |
-| `npx eslint . --ext .vue,.js,.jsx,.cjs,.mjs --ignore-path .gitignore` | Check lint without changing files. |
+| `npx --no-install eslint .` | Check lint without changing files, using the installed ESLint and `eslint.config.mjs`. |
 | `npm run deploy` | Build and publish `dist/` using the existing GitHub Pages configuration. |
 
 For visual verification, check desktop and mobile layouts in both themes and languages, including keyboard navigation, expansion panels, dialogs, CV access, and article failure states. Respect reduced-motion preferences and verify that no horizontal scrolling appears on narrow screens.
+
+The [coding standards plan](coding_standards_plan.md) records the current conventions and remaining work. The [performance report](docs/performance-report.md) separates historical measurements from the delivery-polish verification.
 
 The GitHub Actions workflow in `.github/workflows/deploy.yml` retains the existing build-and-deploy behavior on pushes to `main`. Local redesign work does not publish a deployment automatically.

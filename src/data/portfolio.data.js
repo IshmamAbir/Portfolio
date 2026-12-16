@@ -1,5 +1,5 @@
-import blueprintLight from "@/assets/images/blueprint-light.png";
-import blueprintDark from "@/assets/images/blueprint-dark.png";
+import blueprintLight from "@/assets/images/blueprint-light.webp";
+import blueprintDark from "@/assets/images/blueprint-dark.webp";
 
 // copied from AppSkillsCertificationAchievements.vue
 export const technicalSkills = [
