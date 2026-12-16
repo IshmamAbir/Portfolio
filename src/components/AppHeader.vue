@@ -1,7 +1,7 @@
 <template>
   <header class="site-header">
     <div class="site-container header-inner">
-      <router-link class="wordmark" :to="{ name: 'home', hash: '#home' }" :aria-label="'Ishmam Abir — ' + $t('header.home')"><span class="brand-mark" aria-hidden="true">{ }</span>Ishmam Abir</router-link>
+      <router-link class="wordmark" :to="{ name: 'home', hash: '#home' }" :aria-label="'Ishmam Abir — ' + $t('header.home')"><img class="brand-mark" :src="brandLogo" alt="" width="32" height="32">Ishmam Abir</router-link>
       <nav class="desktop-nav" :aria-label="$t('ui.open_menu')">
         <template v-for="item in navigation" :key="item.id">
           <router-link v-if="item.to" :to="item.to" :aria-current-value="item.id === 'about' ? 'page' : 'false'">{{ $t('ui.' + item.id) }}</router-link>
@@ -17,7 +17,7 @@
     <v-dialog v-model="menuOpen" class="navigation-dialog" max-width="400" transition="slide-x-reverse-transition" activator="#navigation-trigger" :open-on-click="false" :aria-label="$t('ui.open_menu')">
       <v-card id="mobile-navigation" class="mobile-navigation">
         <div class="mobile-navigation-top">
-          <router-link class="wordmark" :to="{ name: 'home', hash: '#home' }" @click="menuOpen = false"><span class="brand-mark" aria-hidden="true">{ }</span>Ishmam Abir</router-link>
+          <router-link class="wordmark" :to="{ name: 'home', hash: '#home' }" @click="menuOpen = false"><img class="brand-mark" :src="brandLogo" alt="" width="32" height="32">Ishmam Abir</router-link>
           <v-btn variant="text" icon="mdi-close" :aria-label="$t('ui.close_menu')" @click="menuOpen = false" />
         </div>
         <nav :aria-label="$t('ui.open_menu')" class="mobile-links">
@@ -37,6 +37,7 @@
 <script>
 import { savePreference } from "@/includes/preferences";
 import { siteInfo } from "@/data/site.data";
+import { assetUrl } from "@/includes/assets";
 import AppLanguageSelector from "@/components/AppLanguageSelector.vue";
 export default {
   name: "AppHeader",
@@ -44,6 +45,7 @@ export default {
   data: () => ({ menuOpen: false }),
   computed: {
     dark() { return this.$vuetify.theme.current.dark; },
+    brandLogo() { return assetUrl(`branding/fuji-circuit-${this.dark ? "dark" : "light"}.svg`); },
     navigation() {
       return [
         { id: "work", to: { name: "home", hash: "#project" } },
@@ -71,7 +73,7 @@ export default {
 .site-header { position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgb(var(--v-theme-outline)); background: rgb(var(--v-theme-background)); }
 .header-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; min-height: 80px; padding-block: 12px; }
 .wordmark { display: inline-flex; align-items: center; gap: 12px; color: rgb(var(--v-theme-on-surface)); font-family: var(--font-mono); font-weight: 500; font-size: 1rem; text-decoration: none; white-space: nowrap; }
-.brand-mark { color: rgb(var(--v-theme-primary)); font-size: 1.25rem; }
+.brand-mark { display: block; flex-shrink: 0; width: 32px; height: 32px; }
 .desktop-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 8px 28px; margin-left: auto; }
 .desktop-nav a { color: rgb(var(--v-theme-secondary)); font-family: var(--font-mono); font-size: .875rem; text-decoration: none; transition: color .15s; }
 .desktop-nav a:hover { color: rgb(var(--v-theme-primary)); }
@@ -96,6 +98,6 @@ export default {
   .header-inner { gap: 0; }
   .header-controls :deep(.v-btn--icon) { width: 40px; height: 44px; }
   .wordmark { font-size: .875rem; gap: 4px; }
-  .brand-mark { font-size: 1rem; }
+  .brand-mark { width: 28px; height: 28px; }
 }
 </style>
