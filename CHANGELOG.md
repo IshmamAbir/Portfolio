@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/IshmamAbir/Portfolio/compare/v2.0.0...v2.1.0) (2026-12-17)
+
+
+### Features
+
+* add release workflow and configuration files for automated versioning ([#15](https://github.com/IshmamAbir/Portfolio/issues/15)) ([2a7cd6f](https://github.com/IshmamAbir/Portfolio/commit/2a7cd6f25f53e934ec81f1fa094a53d21348bef4))
+
 ## 2.0.0 - 2026-12-17
 
 The second portfolio UI generation is a product milestone, published as immutable [v2.0.0](https://github.com/IshmamAbir/Portfolio/releases/tag/v2.0.0) at source commit `f8c2273777d4cb8ba9b8fcd5633f2f535051fa31`.
