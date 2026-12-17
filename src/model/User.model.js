@@ -8,6 +8,7 @@ export class UserInfoClass extends BaseModel {
    * @property {string} email - The user's email
    * @property {string} backgrounImage - The URL of the user's background image
    * @property {string} centerImage - The URL of the user's center image
+   * @property {string} centerImageDark - The URL of the user's dark-theme portrait
    * @property {string} sidebarImage - The URL of the user's sidebar image
    * @property {string} bottomImage - The URL of the user's bottom image
    * @property {Object} fullName - The user's full name in both English and Japanese
@@ -22,6 +23,7 @@ export class UserInfoClass extends BaseModel {
     this.email = data.email;
     this.backgroundImage = data.background_image;
     this.centerImage = data.center_image;
+    this.centerImageDark = data.center_image_dark || data.center_image;
     this.sidebarImage = data.sidebar_image;
     this.bottomImage = data.bottom_image;
     this.cv = data.cv;
@@ -30,7 +32,7 @@ export class UserInfoClass extends BaseModel {
         data.first_name_en +
         (data.middle_name_en ? " " + data.middle_name_en + " " : " ") +
         data.last_name_en
-      ).toUpperCase(),
+      ),
       ja:
         data.last_name_ja +
         "　" +
@@ -44,6 +46,18 @@ export class UserInfoClass extends BaseModel {
     this.bannerIntroduction = {
       en: data.banner_introduction_en,
       ja: data.banner_introduction_ja,
+    };
+    this.heroHeadline = {
+      en: data.hero_headline_en,
+      ja: data.hero_headline_ja,
+    };
+    this.heroSummary = {
+      en: data.hero_summary_en,
+      ja: data.hero_summary_ja,
+    };
+    this.aiWorkbench = {
+      en: data.ai_workbench_en,
+      ja: data.ai_workbench_ja,
     };
   }
 

@@ -1,3 +1,6 @@
+import blueprintLight from "@/assets/images/blueprint-light.webp";
+import blueprintDark from "@/assets/images/blueprint-dark.webp";
+
 // copied from AppSkillsCertificationAchievements.vue
 export const technicalSkills = [
   { name: "Java", percentage: 90 },
@@ -180,8 +183,127 @@ export const userData = {
   designation_en: "Software Development Engineer",
   email: "ishmam.cse@gmail.com",
   designation_ja: "ソフトウェア開発エンジニア",
+  hero_headline_en: "I build reliable backend systems.",
+  hero_headline_ja: "安心して使えるバックエンドを作ります。",
+  hero_summary_en:
+    "Software engineer in Japan, working with Go, Java, and Vue to modernize complex business software.",
+  hero_summary_ja:
+    "日本で働くソフトウェアエンジニアです。Go、Java、Vueを使い、業務システムを使いやすく、保守しやすくしています。",
+  ai_workbench_en: {
+    introduction:
+      "Alongside backend engineering, I work with AI agents, context engineering, workflow automation, and local language models. I’m learning how to check their results and control their actions when using them for development and everyday tasks.",
+    areas: [
+      {
+        id: "development",
+        title: "AI-assisted development",
+        description: "Exploring coding agents for planning, implementation, and code review.",
+        tools: ["Codex", "Gemini CLI", "Antigravity"],
+      },
+      {
+        id: "automation",
+        title: "Agents & context engineering",
+        description: "Working with context engineering, agent workflows, and automation to give agents relevant instructions, knowledge, and tools.",
+        tools: ["Hermes", "OpenClaw", "MCP"],
+      },
+      {
+        id: "local-models",
+        title: "Local LLM workflows",
+        description: "I use Hermes with local LLMs: Ollama on Windows, and MLX models served through oMLX on Mac.",
+        tools: ["Ollama", "oMLX", "MLX", "Gemma", "Qwen"],
+      },
+    ],
+    practices: [
+      {
+        id: "goals",
+        title: "Goals and evidence",
+        description: "Before starting, define the task and its limits. Decide what an acceptable result looks like, check the result against those criteria, and keep evidence of the checks.",
+      },
+      {
+        id: "evaluation",
+        title: "Evaluation and review",
+        description: "Test typical tasks, edge cases, and attempts to mislead the agent. Repeat the trials and have a person review the results. After changing the model, prompt, or tools, check that previously working tasks still pass.",
+      },
+      {
+        id: "guardrails",
+        title: "Guardrails and approval",
+        description: "Enforce permissions, network restrictions, sandbox limits, and input checks outside the prompt. Ask for human approval before actions with a major impact, and give people a way to pause or stop the agent.",
+      },
+      {
+        id: "context",
+        title: "Context and trust",
+        description: "Find the sources needed for the task, update outdated saved information, and carry decisions into the next session. Treat files, web pages, and tool results as untrusted input. Keep secrets out of prompts, logs, and external requests.",
+      },
+      {
+        id: "recovery",
+        title: "Tracing and recovery",
+        description: "Record tool calls and errors, along with the versions of the model, prompt, and tools. Limit retries, time, and cost. Save checkpoints so you can recover unfinished work, and hand control back to a person when the agent cannot continue.",
+      },
+      {
+        id: "improvement",
+        title: "Learning from results",
+        description: "Add failed tasks to the evaluation cases. Compare success rates, correction effort, time, and cost with a baseline. Keep a tested working version available while making changes.",
+      },
+    ],
+  },
+  ai_workbench_ja: {
+    introduction:
+      "バックエンドの開発に加えて、AIエージェント、コンテキスト設計、作業の自動化に取り組んでいます。パソコンで動く言語モデルも使っています。開発や毎日の作業に役立てるために、結果の確かめ方や動作を制限する方法を学んでいます。",
+    areas: [
+      {
+        id: "development",
+        title: "AIを使った開発",
+        description: "計画、コードの作成、コードレビューで、AIエージェントの使い方を学んでいます。",
+        tools: ["Codex", "Gemini CLI", "Antigravity"],
+      },
+      {
+        id: "automation",
+        title: "エージェントとコンテキスト設計",
+        description: "エージェントに必要な情報や指示を整理するコンテキスト設計に取り組んでいます。作業の流れを整え、自動化にも活用しています。",
+        tools: ["Hermes", "OpenClaw", "MCP"],
+      },
+      {
+        id: "local-models",
+        title: "ローカルLLMの利用環境",
+        description: "HermesとローカルLLMを組み合わせて使っています。WindowsではOllama、MacではoMLXを使ってMLXモデルを動かしています。",
+        tools: ["Ollama", "oMLX", "MLX", "Gemma", "Qwen"],
+      },
+    ],
+    practices: [
+      {
+        id: "goals",
+        title: "目的と結果の確認",
+        description: "作業を始める前に、目的と作業の範囲を決めます。求める結果を決めてから、実際の結果が条件に合うかを確かめ、確認した記録を残します。",
+      },
+      {
+        id: "evaluation",
+        title: "評価とレビュー",
+        description: "よくある作業や特別な条件のほか、エージェントをだます入力でもテストします。何度か試し、人も結果を確認します。モデルや指示、ツールを変えた後は、以前できた作業が今もできるかを確かめます。",
+      },
+      {
+        id: "guardrails",
+        title: "制限と承認",
+        description: "使える権限、ネットワークへの接続、実行環境の制限、入力内容の確認は、指示文の外で管理します。影響の大きい操作の前に人の承認を求め、人が作業を一時停止したり、止めたりできるようにします。",
+      },
+      {
+        id: "context",
+        title: "情報の選択と安全",
+        description: "作業に必要な情報を集め、保存した情報が古くなっていたら更新します。決めた内容は次の会話にも引き継ぎます。ファイル、ウェブページ、ツールの結果はそのまま信じず、秘密情報を指示文や記録、外部への送信に含めないようにします。",
+      },
+      {
+        id: "recovery",
+        title: "記録と復旧",
+        description: "ツールを使った記録とエラーに加え、モデルや指示、ツールのバージョンを残します。やり直す回数、時間、費用の上限を決めます。途中の状態も保存し、失敗した作業をやり直せるようにします。続けられないときは人に引き継ぎます。",
+      },
+      {
+        id: "improvement",
+        title: "結果からの改善",
+        description: "失敗した作業を評価用の例に加えます。成功率、修正の手間、時間、費用を基準と比べます。変更中も、動作を確認したバージョンを使えるように残します。",
+      },
+    ],
+  },
   background_image: "files/bg-cover.jpg",
-  center_image: "files/ishmam.jpeg",
+  center_image: blueprintLight,
+  center_image_dark: blueprintDark,
   sidebar_image: "files/ishmam_sidebar.jpg",
   bottom_image: "files/contact/bottom_image.jpg",
   cv: "files/cv/ishmam_cv.pdf",
@@ -212,6 +334,49 @@ export const projects = [
   {
     id: 6,
     name: "Go Service Level Transaction",
+    problem_en: "A purchase updates both stock and user balance. A failed operation must not leave a partial update.",
+    problem_ja: "商品を買うと、在庫とユーザーの残高が変わります。途中で失敗したときは、両方の変更を戻す必要があります。",
+    approach_en: "Pass a Gorm transaction through context inside a unit-of-work callback, so separate repository methods share one transaction.",
+    approach_ja: "Gormのトランザクションをcontextで渡します。別々のデータ操作でも、一つのトランザクションを使える形にしました。",
+    contribution_en: "Implemented a service-level transaction example that separates business coordination from repository updates.",
+    contribution_ja: "業務の流れとデータ操作を分け、サービス層でトランザクションを管理するサンプルを作りました。",
+    architecture_source: "https://github.com/IshmamAbir/Go-Service_Level_Transaction/blob/main/transaction/transaction.go",
+    // PurchaseProduct coordinates cart, stock, and balance inside WithTx.
+    // Source: Go-Service_Level_Transaction/user/usecase/userUsecase.go
+    architecture_en: {
+      scenario: "Purchase workflow example",
+      nodes: [
+        { name: "Purchase use case", detail: "PurchaseProduct · user, product, quantity", icon: "mdi-cart-outline", transfer: "Begin transaction" },
+        { name: "Unit of work", detail: "WithTx · Gorm transaction in context", icon: "mdi-swap-vertical", transfer: "Share transaction with repositories" },
+        { name: "Purchase updates", detail: "Add cart entry → reduce stock → deduct balance", icon: "mdi-package-variant-closed", transfer: "Read / write through Gorm" },
+        { name: "PostgreSQL", detail: "Cart, product stock, and user balance", icon: "mdi-database-outline" },
+      ],
+      response: "Result or error returns to the caller",
+      outcomes: [
+        { name: "Success: commit", icon: "mdi-check-circle-outline" },
+        { name: "Failure: rollback", icon: "mdi-undo-variant" },
+      ],
+    },
+    architecture_ja: {
+      scenario: "商品の購入処理の例",
+      nodes: [
+        { name: "購入の処理", detail: "PurchaseProduct · ユーザー、商品、数量", icon: "mdi-cart-outline", transfer: "トランザクションを始める" },
+        { name: "一つの作業単位", detail: "WithTx · contextで共通のGorm処理を渡す", icon: "mdi-swap-vertical", transfer: "同じトランザクションを使う" },
+        { name: "購入データの更新", detail: "カートに追加 → 在庫を減らす → 残高を減らす", icon: "mdi-package-variant-closed", transfer: "Gormでデータを読む・書く" },
+        { name: "PostgreSQL", detail: "カート、商品の在庫、ユーザーの残高", icon: "mdi-database-outline" },
+      ],
+      response: "結果またはエラーを呼び出し元へ返す",
+      outcomes: [
+        { name: "成功：変更を保存", icon: "mdi-check-circle-outline" },
+        { name: "失敗：変更を戻す", icon: "mdi-undo-variant" },
+      ],
+    },
+    featured: true,
+    featured_order: 2,
+    summary_en:
+      "Coordinating database transactions across the business logic layer to keep multi-table operations consistent.",
+    summary_ja:
+      "ビジネスロジック層でトランザクションを管理し、複数のテーブルを更新するときもデータの整合性を保ちます。",
     url: "https://github.com/IshmamAbir/Go-Service_Level_Transaction",
     img_url: "files/projects/github+golang.png",
     project_type: "OPEN_SOURCE",
@@ -226,6 +391,41 @@ export const projects = [
   {
     id: 5,
     name: "Clean Architecture Go",
+    problem_en: "Keep HTTP handling, business rules, and database operations separate as a CRUD application grows.",
+    problem_ja: "CRUDアプリが大きくなっても変更しやすいように、HTTPの処理、業務のルール、データ操作を分けます。",
+    approach_en: "Inject repository-backed use cases into HTTP handlers, with user and company features organized in their own packages.",
+    approach_ja: "ユーザーと会社の機能を別のパッケージに分け、HTTPの処理からユースケース、データ操作へつなぎました。",
+    contribution_en: "Built a reusable Go CRUD example with a Vue/Vuetify interface and a PostgreSQL data layer.",
+    contribution_ja: "Go、Vue、Vuetify、PostgreSQLを使い、ほかの開発でも参考にできるCRUDアプリを作りました。",
+    architecture_source: "https://github.com/IshmamAbir/Clean-Architecture-Go-Postgres/blob/main/backend.go",
+    architecture_en: {
+      scenario: "User / company CRUD request",
+      nodes: [
+        { name: "Web interface", detail: "Vue 3 · Vuetify", icon: "mdi-web", transfer: "HTTP / JSON request" },
+        { name: "HTTP handlers", detail: "Gorilla Mux · user / company routes", icon: "mdi-code-braces", transfer: "Call a use case" },
+        { name: "Use cases", detail: "User / company application logic", icon: "mdi-cog-outline", transfer: "Call the repository" },
+        { name: "Repositories", detail: "Gorm · data access", icon: "mdi-server", transfer: "SQL query / update" },
+        { name: "PostgreSQL", detail: "Users and companies", icon: "mdi-database-outline" },
+      ],
+      response: "Data or error returns through the same layers",
+    },
+    architecture_ja: {
+      scenario: "ユーザー・会社データの登録・取得・更新・削除",
+      nodes: [
+        { name: "Web画面", detail: "Vue 3 · Vuetify", icon: "mdi-web", transfer: "HTTP / JSONでリクエスト" },
+        { name: "HTTPの処理", detail: "Gorilla Mux · ユーザーと会社のルート", icon: "mdi-code-braces", transfer: "ユースケースを呼ぶ" },
+        { name: "ユースケース", detail: "ユーザー・会社の処理", icon: "mdi-cog-outline", transfer: "リポジトリを呼ぶ" },
+        { name: "リポジトリ", detail: "Gorm · データの読み書き", icon: "mdi-server", transfer: "SQLでデータを読む・更新する" },
+        { name: "PostgreSQL", detail: "ユーザーと会社のデータ", icon: "mdi-database-outline" },
+      ],
+      response: "同じ流れを通って、データまたはエラーを画面へ返す",
+    },
+    featured: true,
+    featured_order: 1,
+    summary_en:
+      "A Go backend organized around clear application boundaries, with PostgreSQL, API documentation, and Docker.",
+    summary_ja:
+      "アプリケーションの役割を分けたGoのバックエンドです。PostgreSQL、APIのドキュメント、Dockerを使っています。",
     url: "https://github.com/IshmamAbir/Clean-Architecture-Go-Postgres",
     img_url: "files/projects/github+golang.png",
     project_type: "OPEN_SOURCE",
@@ -249,6 +449,59 @@ export const projects = [
   {
     id: 8,
     name: "gRPC Banking System",
+    problem_en: "Expose banking operations through HTTP and gRPC while handling background work separately.",
+    problem_ja: "銀行の処理をHTTPとgRPCから使えるようにし、時間がかかる作業を別の処理に分けます。",
+    approach_en: "Run gRPC and Gateway servers over the bank service, use a sqlc store for PostgreSQL, and distribute Asynq jobs through Redis.",
+    approach_ja: "gRPCとGatewayから同じサービスを使います。PostgreSQLの操作にはsqlcを使い、RedisとAsynqで別の作業を実行します。",
+    contribution_en: "Built a Go banking backend combining typed API contracts, database access, and asynchronous email tasks.",
+    contribution_ja: "Goで銀行システムのバックエンドを作り、API、データ操作、メールの送信処理を組み合わせました。",
+    architecture_source: "https://github.com/IshmamAbir/go-advance/blob/main/main.go",
+    // Gateway registers the service directly; HTTP does not forward through gRPC.
+    // CreateUserTx invokes AfterCreate inside the transaction. The worker uses a demo recipient.
+    // Sources: go-advance/gapi/rpc_create_user.go, db/sqlc/tx_create_user.go,
+    // worker/task_send_verify_email.go, and main.go.
+    architecture_en: {
+      scenario: "Create a user and queue a verification email",
+      nodes: [
+        { name: "gRPC or HTTP Gateway", detail: "Two entry points · Protocol Buffers contract", icon: "mdi-web", transfer: "CreateUser request" },
+        { name: "Bank service", detail: "gapi · validate input and hash password", icon: "mdi-cog-outline", transfer: "Call CreateUserTx" },
+        { name: "Data access", detail: "sqlc / pgx · transaction + AfterCreate callback", icon: "mdi-code-braces", transfer: "Insert user data" },
+        { name: "PostgreSQL", detail: "User record", icon: "mdi-database-outline" },
+      ],
+      response: "CreateUser response or error returns to the client",
+      background: {
+        trigger: "CreateUserTx → AfterCreate queues a username task",
+        nodes: [
+          { name: "Asynq / Redis", detail: "10 s processing delay · retry queue", icon: "mdi-tray-full" },
+          { name: "Task processor", detail: "Read user · save verification record", icon: "mdi-server" },
+          { name: "Gmail sender", detail: "Verification email demo", icon: "mdi-email-outline" },
+        ],
+      },
+    },
+    architecture_ja: {
+      scenario: "ユーザーを登録し、確認メールの作業を予約する",
+      nodes: [
+        { name: "gRPCまたはHTTP Gateway", detail: "二つの入口 · Protocol BuffersでAPIを定義", icon: "mdi-web", transfer: "CreateUserのリクエスト" },
+        { name: "銀行のサービス", detail: "gapi · 入力を確認し、パスワードをハッシュ化", icon: "mdi-cog-outline", transfer: "CreateUserTxを呼ぶ" },
+        { name: "データ操作", detail: "sqlc / pgx · トランザクションとAfterCreate", icon: "mdi-code-braces", transfer: "ユーザーのデータを保存" },
+        { name: "PostgreSQL", detail: "ユーザーのデータ", icon: "mdi-database-outline" },
+      ],
+      response: "CreateUserの結果またはエラーを返す",
+      background: {
+        trigger: "CreateUserTx → AfterCreateでユーザー名をキューへ送る",
+        nodes: [
+          { name: "Asynq / Redis", detail: "10秒後に処理 · 失敗したら再実行", icon: "mdi-tray-full" },
+          { name: "バックグラウンド処理", detail: "ユーザーを取得 · メール確認用のデータを保存", icon: "mdi-server" },
+          { name: "Gmailの送信処理", detail: "確認メールを送るデモ", icon: "mdi-email-outline" },
+        ],
+      },
+    },
+    featured: true,
+    featured_order: 3,
+    summary_en:
+      "A banking backend with typed gRPC APIs, token-based authentication, and asynchronous background jobs.",
+    summary_ja:
+      "gRPCのAPI、トークン認証、バックグラウンド処理を備えた銀行システムのバックエンドです。",
     url: "https://github.com/IshmamAbir/go-advance",
     img_url: "files/projects/github+golang.png",
     project_type: "OPEN_SOURCE",
@@ -263,6 +516,10 @@ export const projects = [
   {
     id: 4,
     name: "Matrix Platform Limited",
+    summary_en:
+      "A complete company website for a garments manufacturer, from planning through deployment and maintenance.",
+    summary_ja:
+      "衣料品メーカーの会社サイトです。計画から公開、保守まで担当しました。",
     url: "https://matrixapparels.com/",
     img_url: "files/projects/matrix_apparels.png",
     project_type: "freelance_work",
@@ -285,6 +542,10 @@ export const projects = [
   {
     id: 3,
     name: "Décor Supplier UK",
+    summary_en:
+      "Frontend development for a UK home décor store, built around the client's requirements.",
+    summary_ja:
+      "イギリスのインテリア商品の通販サイトです。お客様の要望に合わせて画面を開発しました。",
     url: "https://decorsupplier.co.uk/",
     img_url: "files/projects/decor_supplier.jpeg",
     project_type: "freelance_work",
@@ -301,6 +562,10 @@ export const projects = [
   {
     id: 7,
     name: "Weather Web App",
+    summary_en:
+      "A Vue weather application integrating OpenWeather data, developed and deployed as a technical interview project.",
+    summary_ja:
+      "OpenWeatherのデータを表示するVueの天気アプリです。採用試験の課題として開発し、公開しました。",
     url: "https://weather-webapp-kodensya.netlify.app/#/",
     img_url: "files/projects/weather-webapp.jpeg",
     project_type: "personal",
@@ -317,6 +582,10 @@ export const projects = [
   {
     id: 2,
     name: "Spring Security Authentication App",
+    summary_en:
+      "Role-based authentication and account management using Java, Spring Boot, and Spring Security.",
+    summary_ja:
+      "Java、Spring Boot、Spring Securityで作った、権限ごとの認証とアカウント管理のアプリです。",
     url: "https://github.com/IshmamAbir/Authentication-App-Spring-Security",
     img_url: null,
     project_type: "personal",
@@ -342,6 +611,10 @@ export const projects = [
   {
     id: 1,
     name: "COVID-19 Tracker",
+    summary_en:
+      "An Angular application presenting country-level COVID-19 reports from a public API.",
+    summary_ja:
+      "公開APIを使い、国ごとのCOVID-19の情報を表示するAngularのアプリです。",
     url: "https://covid19-tracker-31b45.web.app",
     img_url: "files/projects/covid_tracker.png",
     project_type: "personal",
@@ -380,11 +653,17 @@ export const JobExperiences = [
     id: 1,
     position: "Software Development Engineer",
     company_name: "Kodensya Co. Ltd (株式会社興電舎)",
+    summary_en:
+      "Developing manufacturing business software in Go and Vue, from database design and legacy modernization to deployment and maintenance.",
+    summary_ja:
+      "GoとVueで製造業の業務システムを開発しています。データベースの設計、古いシステムの改善、公開、保守まで担当しています。",
     company_website: "https://kodensya.co.jp/",
     start_time: "Jan 2023",
     end_time: null,
     company_location_en: "Nobeoka, Miyazaki, Japan",
     company_location_ja: "宮崎県宮崎市",
+    display_location_en: "Japan",
+    display_location_ja: "日本",
     short_description_en:
       "I am currently working as a Software Development Engineer at Kodensya Co Ltd (株式会社興電舎). My main responsibilities include: Designing, coding, testing, and debugging company's core web applications. See details page for the complete technical details.",
     short_description_ja:
@@ -576,6 +855,10 @@ export const JobExperiences = [
   {
     id: 2,
     position: "Associate Software Engineer-L2",
+    summary_en:
+      "Developed Java and Spring Boot APIs for a loyalty platform, covering requirements, database design, reporting, and code review.",
+    summary_ja:
+      "ポイント管理システムのAPIをJavaとSpring Bootで開発しました。要件の確認、データベースの設計、帳票、コードレビューを担当しました。",
     company_name: "Brain Station 23 PLC",
     company_website: "https://brainstation-23.com/",
     start_time: "Jan 2022",
@@ -699,6 +982,10 @@ export const JobExperiences = [
   {
     id: 3,
     position: "Associate Software Engineer-L1",
+    summary_en:
+      "Built and maintained loyalty-platform backend features with Java, Spring Boot, and MySQL.",
+    summary_ja:
+      "Java、Spring Boot、MySQLを使い、ポイント管理システムのバックエンド機能を開発、保守しました。",
     company_name: "Brain Station 23 PLC",
     company_website: "https://brainstation-23.com/",
     start_time: "Sept 2021",
@@ -800,6 +1087,10 @@ export const JobExperiences = [
   {
     id: 4,
     position: "Freelance Web Developer (Contract based)",
+    summary_en:
+      "Delivered websites and web applications for clients, working across frontend development and backend integration.",
+    summary_ja:
+      "お客様向けのウェブサイトやアプリを作りました。画面の開発とバックエンドとの連携を担当しました。",
     company_name: "BroTech IT Ltd.",
     company_website: "https://www.linkedin.com/company/brotech-it/",
     start_time: "Apr 2020",

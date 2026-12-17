@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Fuji Circuit</title>
+  <rect width="64" height="64" rx="12" fill="#0B1625"/>
+  <path fill="#E4ECF7" fill-rule="evenodd" d="M5 47 25 12h14l20 35z M20 29l7-7 5 4 5-4 7 7-7-3-5 5-6-5z"/>
+  <path d="M32 46v10" stroke="#E4ECF7" stroke-width="4"/>
+  <circle cx="32" cy="57" r="4" fill="#FF7A7F"/>
+</svg>
