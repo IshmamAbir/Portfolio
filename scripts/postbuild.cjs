@@ -1,3 +1,13 @@
+/**
+ * Prepares the Vite build for static hosting. npm runs this automatically after
+ * `npm run build`; run from the repository root after dist/index.html exists.
+ *
+ * Copies files/ (including project images and the CV) into dist/files/, creates
+ * dist/about/index.html for direct About visits with its own Open Graph URL,
+ * and creates dist/404.html without the homepage's Open Graph URL. GitHub Pages
+ * serves that 404 shell at the requested URL so Vue Router can show the missing
+ * page. Generated HTML is written as UTF-8; the homepage is left unchanged.
+ */
 const fs = require("node:fs");
 
 fs.cpSync("files", "dist/files", { recursive: true });
