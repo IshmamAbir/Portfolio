@@ -191,7 +191,7 @@ export const userData = {
     "日本で働くソフトウェアエンジニアです。Go、Java、Vueを使い、業務システムを使いやすく、保守しやすくしています。",
   ai_workbench_en: {
     introduction:
-      "Alongside backend engineering, I work with AI agents, context engineering, workflow automation, and local language models. I’m curious about how they can support practical development and everyday tasks.",
+      "Alongside backend engineering, I work with AI agents, context engineering, workflow automation, and local language models. I’m learning how to check their results and control their actions when using them for development and everyday tasks.",
     areas: [
       {
         id: "development",
@@ -212,10 +212,42 @@ export const userData = {
         tools: ["Ollama", "oMLX", "MLX", "Gemma", "Qwen"],
       },
     ],
+    practices: [
+      {
+        id: "goals",
+        title: "Goals and evidence",
+        description: "Before starting, define the task and its limits. Decide what an acceptable result looks like, check the result against those criteria, and keep evidence of the checks.",
+      },
+      {
+        id: "evaluation",
+        title: "Evaluation and review",
+        description: "Test typical tasks, edge cases, and attempts to mislead the agent. Repeat the trials and have a person review the results. After changing the model, prompt, or tools, check that previously working tasks still pass.",
+      },
+      {
+        id: "guardrails",
+        title: "Guardrails and approval",
+        description: "Enforce permissions, network restrictions, sandbox limits, and input checks outside the prompt. Ask for human approval before actions with a major impact, and give people a way to pause or stop the agent.",
+      },
+      {
+        id: "context",
+        title: "Context and trust",
+        description: "Find the sources needed for the task, update outdated saved information, and carry decisions into the next session. Treat files, web pages, and tool results as untrusted input. Keep secrets out of prompts, logs, and external requests.",
+      },
+      {
+        id: "recovery",
+        title: "Tracing and recovery",
+        description: "Record tool calls and errors, along with the versions of the model, prompt, and tools. Limit retries, time, and cost. Save checkpoints so you can recover unfinished work, and hand control back to a person when the agent cannot continue.",
+      },
+      {
+        id: "improvement",
+        title: "Learning from results",
+        description: "Add failed tasks to the evaluation cases. Compare success rates, correction effort, time, and cost with a baseline. Keep a tested working version available while making changes.",
+      },
+    ],
   },
   ai_workbench_ja: {
     introduction:
-      "バックエンドの開発に加えて、AIエージェント、コンテキスト設計、作業の自動化に取り組んでいます。パソコンで動く言語モデルも使い、開発や毎日の作業にどう役立てられるかを考えています。",
+      "バックエンドの開発に加えて、AIエージェント、コンテキスト設計、作業の自動化に取り組んでいます。パソコンで動く言語モデルも使っています。開発や毎日の作業に役立てるために、結果の確かめ方や動作を制限する方法を学んでいます。",
     areas: [
       {
         id: "development",
@@ -234,6 +266,38 @@ export const userData = {
         title: "ローカルLLMの利用環境",
         description: "HermesとローカルLLMを組み合わせて使っています。WindowsではOllama、MacではoMLXを使ってMLXモデルを動かしています。",
         tools: ["Ollama", "oMLX", "MLX", "Gemma", "Qwen"],
+      },
+    ],
+    practices: [
+      {
+        id: "goals",
+        title: "目的と結果の確認",
+        description: "作業を始める前に、目的と作業の範囲を決めます。求める結果を決めてから、実際の結果が条件に合うかを確かめ、確認した記録を残します。",
+      },
+      {
+        id: "evaluation",
+        title: "評価とレビュー",
+        description: "よくある作業や特別な条件のほか、エージェントをだます入力でもテストします。何度か試し、人も結果を確認します。モデルや指示、ツールを変えた後は、以前できた作業が今もできるかを確かめます。",
+      },
+      {
+        id: "guardrails",
+        title: "制限と承認",
+        description: "使える権限、ネットワークへの接続、実行環境の制限、入力内容の確認は、指示文の外で管理します。影響の大きい操作の前に人の承認を求め、人が作業を一時停止したり、止めたりできるようにします。",
+      },
+      {
+        id: "context",
+        title: "情報の選択と安全",
+        description: "作業に必要な情報を集め、保存した情報が古くなっていたら更新します。決めた内容は次の会話にも引き継ぎます。ファイル、ウェブページ、ツールの結果はそのまま信じず、秘密情報を指示文や記録、外部への送信に含めないようにします。",
+      },
+      {
+        id: "recovery",
+        title: "記録と復旧",
+        description: "ツールを使った記録とエラーに加え、モデルや指示、ツールのバージョンを残します。やり直す回数、時間、費用の上限を決めます。途中の状態も保存し、失敗した作業をやり直せるようにします。続けられないときは人に引き継ぎます。",
+      },
+      {
+        id: "improvement",
+        title: "結果からの改善",
+        description: "失敗した作業を評価用の例に加えます。成功率、修正の手間、時間、費用を基準と比べます。変更中も、動作を確認したバージョンを使えるように残します。",
       },
     ],
   },

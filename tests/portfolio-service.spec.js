@@ -115,8 +115,10 @@ test("the profile models localized AI areas and supports fallback and optional c
     assert.deepEqual(workbench.areas.map(area => area.id), ["development", "automation", "local-models"]);
     assert.deepEqual(workbench.areas.map(area => area.tools), expectedTools);
     assert.ok(workbench.areas.every(area => area.title && area.description));
+    assert.deepEqual(workbench.practices.map(practice => practice.id), ["goals", "evaluation", "guardrails", "context", "recovery", "improvement"]);
+    assert.ok(workbench.practices.every(practice => practice.title.trim() && practice.description.trim()));
     assert.equal(JSON.stringify(workbench).includes("\uFFFD"), false);
-    assert.deepEqual(Object.keys(i18n.global.getLocaleMessage(locale).ai_workbench).sort(), ["eyebrow", "hero_link", "title"]);
+    assert.deepEqual(Object.keys(i18n.global.getLocaleMessage(locale).ai_workbench).sort(), ["eyebrow", "hero_link", "practices_intro", "practices_title", "title"]);
   }
   assert.notEqual(user.aiWorkbench.en.introduction, user.aiWorkbench.ja.introduction);
   const fallbackUser = new UserInfoClass({ ...userData, ai_workbench_ja: undefined });

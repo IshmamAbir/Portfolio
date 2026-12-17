@@ -15,7 +15,7 @@
           <v-btn class="flow-toggle" variant="text" size="small" :icon="flowPaused ? 'mdi-play' : 'mdi-pause'" :aria-label="$t(flowPaused ? 'agent_flow.resume' : 'agent_flow.pause')" :title="$t(flowPaused ? 'agent_flow.resume' : 'agent_flow.pause')" @click="flowPaused = !flowPaused" />
         </figcaption>
         <ol class="flow-stages">
-          <li v-for="(step, index) in flowSteps" :key="step.key" :style="{ '--signal-delay': `${index * 1.2}s` }">
+          <li v-for="(step, index) in flowSteps" :key="step.key" :style="{ '--signal-delay': `${index * (6 / flowSteps.length)}s` }">
             <span class="flow-node">
               <v-icon :icon="step.icon" size="18" aria-hidden="true" />
               <span>{{ $t("agent_flow." + step.key) }}</span>
@@ -23,6 +23,8 @@
             <span v-if="index < flowSteps.length - 1" class="flow-connector" aria-hidden="true" />
           </li>
         </ol>
+        <p class="flow-note">{{ $t("agent_flow.controls") }}</p>
+        <p class="flow-note flow-feedback">{{ $t("agent_flow.feedback") }}</p>
       </figure>
 
       <ol class="workbench-areas blueprint-grid">
@@ -35,6 +37,19 @@
           </ul>
         </li>
       </ol>
+
+      <div v-if="workbench.practices?.length" class="workbench-practices" aria-labelledby="ai-practices">
+        <h3 id="ai-practices">{{ $t("ai_workbench.practices_title") }}</h3>
+        <p class="practices-intro">{{ $t("ai_workbench.practices_intro") }}</p>
+        <v-expansion-panels variant="accordion" multiple class="practices-list">
+          <v-expansion-panel v-for="practice in workbench.practices" :key="practice.id" elevation="0">
+            <v-expansion-panel-title>{{ practice.title }}</v-expansion-panel-title>
+            <v-expansion-panel-text>
+              <p class="practice-description">{{ practice.description }}</p>
+            </v-expansion-panel-text>
+          </v-expansion-panel>
+        </v-expansion-panels>
+      </div>
     </div>
   </section>
 </template>
@@ -49,10 +64,12 @@ export default {
     flowEntered: false,
     flowPaused: false,
     flowSteps: [
+      { key: "goal", icon: "mdi-code-braces" },
       { key: "context", icon: "mdi-file-document-outline" },
       { key: "agent", icon: "mdi-robot-outline" },
       { key: "tools", icon: "mdi-wrench-outline" },
-      { key: "review", icon: "mdi-check-circle-outline" },
+      { key: "verify", icon: "mdi-check-circle-outline" },
+      { key: "review", icon: "mdi-check" },
     ],
   }),
   computed: {
@@ -81,6 +98,8 @@ export default {
 .flow-entered .flow-connector::after { animation: agent-signal 6s ease-in-out var(--signal-delay) infinite; }
 .flow-entered .flow-node { animation: agent-node 6s steps(1, end) var(--signal-delay) infinite; }
 .flow-paused .flow-node, .flow-paused .flow-connector::after { animation-play-state: paused; }
+.flow-note { margin-top: 20px; color: rgb(var(--v-theme-secondary)); font-size: .875rem; line-height: 1.8; }
+.flow-feedback { margin-top: 4px; }
 @keyframes agent-node {
   0% { border-color: rgb(var(--v-theme-primary)); color: rgb(var(--v-theme-primary)); }
   20%, 100% { border-color: rgb(var(--v-theme-outline)); color: rgb(var(--v-theme-secondary)); }
@@ -101,12 +120,17 @@ export default {
 .workbench-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding: 0; list-style: none; }
 .workbench-tools li { min-width: 0; }
 .workbench-tools :deep(.v-chip) { max-width: 100%; height: auto; min-height: 26px; padding-block: 3px; white-space: normal; overflow-wrap: anywhere; }
+.workbench-practices { margin-top: 40px; }
+.workbench-practices h3 { font-size: 1.125rem; line-height: 1.5; }
+.practices-intro { max-width: 76ch; margin: 12px 0 24px; color: rgb(var(--v-theme-secondary)); line-height: 1.8; }
+.practices-list { border-top: 1px solid rgb(var(--v-theme-outline)); }
+.practices-list :deep(.v-expansion-panel) { background: transparent; color: rgb(var(--v-theme-on-surface)); border-bottom: 1px solid rgb(var(--v-theme-outline)); }
+.practices-list :deep(.v-expansion-panel-title) { min-height: 64px; padding: 20px 0; font-size: 1rem; line-height: 1.6; gap: 16px; }
+.practices-list :deep(.v-expansion-panel-text__wrapper) { padding: 0 0 24px; }
+.practice-description { max-width: 76ch; color: rgb(var(--v-theme-secondary)); line-height: 1.8; }
 @media (max-width: 959px) {
   .workbench-areas { grid-template-columns: minmax(0, 1fr); }
   .workbench-area + .workbench-area { border-left: 0; border-top: 1px solid rgb(var(--v-theme-outline)); }
-}
-@media (max-width: 599px) {
-  .agent-flow { padding: 24px; }
   .flow-stages { flex-direction: column; align-items: stretch; }
   .flow-stages > li { flex-direction: column; align-items: stretch; }
   .flow-node { align-self: start; }
@@ -119,6 +143,9 @@ export default {
     20% { top: 100%; opacity: .8; }
     20.01%, 100% { top: 100%; opacity: 0; }
   }
+}
+@media (max-width: 599px) {
+  .agent-flow { padding: 24px; }
   .workbench-area { padding: 24px; }
 }
 @media (prefers-reduced-motion: reduce) {

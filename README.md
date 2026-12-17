@@ -65,8 +65,6 @@ Open the URL printed by Vite, normally `http://localhost:5173/Portfolio/`. The d
 
 For visual verification, check desktop and mobile layouts in both themes and languages, including keyboard navigation, expansion panels, dialogs, CV access, and article failure states. Respect reduced-motion preferences and verify that no horizontal scrolling appears on narrow screens.
 
-The [coding standards plan](coding_standards_plan.md) records the current conventions and remaining work. The [performance report](docs/performance-report.md) separates historical measurements from the delivery-polish verification.
-
 The workflow in `.github/workflows/deploy.yml` runs the **Portfolio checks** job on pull requests targeting `main` and pushes to `main`: locked dependency installation, Node tests, read-only lint, production build, and checks for the homepage, direct About entry, 404 entry, and CV. A failure stops the job before publishing. Pull requests validate only; the deploy step runs only on a successful push to `main`, publishing that checked build to `gh-pages` with the existing `GH_TOKEN` and `EMAIL` secrets. The workflow uses Node 22, caches npm downloads, and cancels superseded runs for the same ref.
 
 To enforce this before merging, select **Portfolio checks** as a [required status check](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging) in the GitHub ruleset or branch protection for `main` after the workflow has reported a run. Adding a workflow alone does not prevent an unchecked merge. Repository settings, secrets, and hosted behavior require separate verification.

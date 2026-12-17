@@ -7,17 +7,23 @@
     "page_description": "The page you requested could not be found. Explore projects and experience from the homepage."
   },
   "agent_flow": {
-    "caption": "Agent workflow sketch",
+    "caption": "Agent workflow I’m exploring",
+    "goal": "Goal",
     "context": "Context",
     "agent": "Agent",
     "tools": "Tools",
-    "review": "Review",
+    "verify": "Verify",
+    "review": "Human review",
+    "controls": "At each step, limit permissions and resource use, check inputs, protect private information, and log actions.",
+    "feedback": "Use tool results to choose the next step. After review, update the context and evaluation cases with what you learned.",
     "pause": "Pause animation",
     "resume": "Resume animation"
   },
   "ai_workbench": {
     "title": "AI Workbench",
-    "eyebrow": "Tools I use and explore",
+    "eyebrow": "Tools and practices I explore",
+    "practices_title": "How I’m learning to work with agents",
+    "practices_intro": "I’m learning how to check agent results and limit what agents can do, including how to use failed tasks to improve a workflow.",
     "hero_link": "Exploring AI agents, automation & local LLMs"
   },
   "blueprint": {
