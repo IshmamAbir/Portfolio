@@ -1,0 +1,27 @@
+# Changelog
+
+## 2.0.0 - Unreleased
+
+The second portfolio UI generation is a product milestone. Publication and hosted verification are pending.
+
+### Added
+
+- A redesigned bilingual portfolio with English/Japanese content, light/dark themes, and updated branding.
+- A dedicated About page, AI Workbench content, and project architecture diagrams.
+- Project star counts with caching, richer article cards, and article loading on demand.
+- Localized missing-page handling with a static 404 entry for GitHub Pages.
+- Release preparation checks, a source/version marker, and retained production build archives with checksums.
+
+### Changed
+
+- Improved navigation, destination focus, saved scrolling, mobile language selection, and reduced-motion behavior.
+- Theme-specific WebP portraits and base-aware delivery paths for images and the CV.
+- Updated the Vue/Vite/Vuetify toolchain and localization setup; adopted ESLint flat configuration.
+- Replaced the PDF viewer dependency with a browser-native PDF dialog and direct download fallback.
+- Expanded CI checks for tests, lint, production builds, and static entries before main-branch deployment.
+
+## 1.0.0 - Retrospective baseline
+
+- Preserved the original UI at source commit `e3cb69fd1a43c8f987fee8733b5303170f551069`.
+- Published the immutable baseline release on December 17, 2026, with the historical website archive and checksum.
+- Retained historical manifest version `0.0.1` intentionally; the `v1.0.0` tag labels the original UI product milestone.
