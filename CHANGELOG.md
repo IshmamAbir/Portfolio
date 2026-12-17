@@ -1,8 +1,8 @@
 # Changelog
 
-## 2.0.0 - Unreleased
+## 2.0.0 - 2026-12-17
 
-The second portfolio UI generation is a product milestone. Publication and hosted verification are pending.
+The second portfolio UI generation is a product milestone, published as immutable [v2.0.0](https://github.com/IshmamAbir/Portfolio/releases/tag/v2.0.0) at source commit `f8c2273777d4cb8ba9b8fcd5633f2f535051fa31`.
 
 ### Added
 
