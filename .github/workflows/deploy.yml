@@ -2,11 +2,9 @@ name: Portfolio CI and deployment
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
 
 permissions:
   contents: read
@@ -16,61 +14,75 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy-project:
-    name: Portfolio checks
-    runs-on: ubuntu-latest
+  windows-tooling:
+    name: Windows tooling
+    runs-on: windows-latest
     timeout-minutes: 15
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version-file: .node-version
           cache: npm
+      - name: Select pinned npm
+        run: npm install --global npm@10.9.8
+      - run: npm ci
+      - run: npm run security:setup
+      - run: npm run doctor
+      - run: npm run doctor -- --security
+      - run: npm test
+      - run: npm run security:self-test
+      - run: npm run lint:check
 
-      - name: Verify manifest versions
-        run: node scripts/release.cjs
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run tests
-        run: npm test
-
-      - name: Check lint without fixing files
-        run: npm run lint:check
-
-      - name: Build production site
-        run: npm run build
-
+  linux-validation:
+    name: Linux validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      artifact-id: ${{ steps.retain.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Select pinned npm
+        run: npm install --global npm@10.9.8
+      - run: npm ci
+      - name: Install pinned Chromium and system dependencies
+        run: node --use-system-ca node_modules/playwright/cli.js install --with-deps chromium
+      - name: Check the production build
+        run: npm run check:product
+      - name: Retain browser evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: browser-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/playwright/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Verify static entries and CV
         run: |
           test -s dist/index.html
           test -s dist/about/index.html
           test -s dist/404.html
           test -s dist/files/cv/ishmam_cv.pdf
-        shell: bash
-
       - name: Generate release marker
         run: node scripts/release.cjs --write-marker
-
-      - name: Archive checked production build
-        env:
-          RELEASE_COMMIT: ${{ github.sha }}
+      - name: Archive the checked build
         run: |
           mkdir -p release-artifacts
-          archive="portfolio-dist-${RELEASE_COMMIT}.tar.gz"
+          archive="portfolio-dist-${GITHUB_SHA}.tar.gz"
           tar -czf "release-artifacts/${archive}" -C dist .
           cd release-artifacts
           sha256sum "${archive}" > SHA256SUMS.txt
-        shell: bash
-
-      - name: Retain checked production build
+      - name: Retain checked build
+        id: retain
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: portfolio-dist-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -79,18 +91,188 @@ jobs:
           retention-days: 90
           compression-level: 0
 
-      - name: Deploy to GitHub Pages
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-        working-directory: dist
+  security-scans:
+    name: Dependency and secret scans
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      PORTFOLIO_SECURITY_APPROVED_EXCEPTIONS_SHA256: ${{ vars.SECURITY_APPROVED_EXCEPTIONS_SHA256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Select pinned npm
+        run: npm install --global npm@10.9.8
+      - name: Install locked dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit
+      - run: npm run security:setup
+      - run: npm run security:self-test
+      - run: npm run security
+      - name: Retain sanitized security evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: security-scans-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/security/**/summary.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    env:
+      PORTFOLIO_SECURITY_APPROVED_EXCEPTIONS_SHA256: ${{ vars.SECURITY_APPROVED_EXCEPTIONS_SHA256 }}
+      CODEQL_ACTION_DIFF_INFORMED_QUERIES: "false"
+      CODEQL_ACTION_OVERLAY_ANALYSIS: "false"
+      CODEQL_ACTION_EXPORT_DIAGNOSTICS: "true"
+      CODEQL_ACTION_EXTRA_OPTIONS: '{"database":{"interpret-results":["--no-sarif-add-snippets","--no-sarif-add-file-contents"]}}'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - name: Bind report directory to current source and policy
+        run: node scripts/security.mjs prepare-codeql --language "${{ matrix.language }}"
+      - name: Initialize pinned CodeQL
+        id: codeql
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          tools: linked
+          languages: ${{ matrix.language }}
+          build-mode: none
+          config-file: .github/codeql/security.yml
+          trap-caching: false
+      - name: Prove unsafe and safe Vue or Actions coverage
+        env:
+          PORTFOLIO_CODEQL_CLI: ${{ steps.codeql.outputs.codeql-path }}
+          PORTFOLIO_CODEQL_LANGUAGE: ${{ matrix.language }}
+        run: node --test tests/security/codeql.test.mjs
+      - name: Analyze complete source
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          output: output/security/codeql-${{ matrix.language }}
+          category: /language:${{ matrix.language }}
+          upload-database: false
+      - name: Block qualifying findings from complete SARIF
+        run: node scripts/security.mjs codeql "output/security/codeql-${{ matrix.language }}" --language "${{ matrix.language }}"
+      - name: Retain sanitized CodeQL evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: codeql-${{ matrix.language }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/security/**/summary.json
+          if-no-files-found: warn
+          retention-days: 14
+
+  security-gate:
+    name: Portfolio security checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [security-scans, codeql]
+    if: ${{ always() }}
+    steps:
+      - name: Require every scanner and language
+        env:
+          SCANS_RESULT: ${{ needs.security-scans.result }}
+          CODEQL_RESULT: ${{ needs.codeql.result }}
+        run: test "$SCANS_RESULT" = success && test "$CODEQL_RESULT" = success
+
+  deploy-project:
+    name: Portfolio checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [windows-tooling, linux-validation, security-gate]
+    if: ${{ always() }}
+    steps:
+      - name: Require every validation job
+        env:
+          WINDOWS_RESULT: ${{ needs.windows-tooling.result }}
+          LINUX_RESULT: ${{ needs.linux-validation.result }}
+          SECURITY_RESULT: ${{ needs.security-gate.result }}
+        run: test "$WINDOWS_RESULT" = success && test "$LINUX_RESULT" = success && test "$SECURITY_RESULT" = success
+
+  deploy:
+    name: Deploy portfolio
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [deploy-project, linux-validation]
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23.2"
+      - name: Download this run's exact checked artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.linux-validation.outputs.artifact-id }}
+          path: release-artifacts
+          merge-multiple: true
+      - name: Verify and extract checked build
+        working-directory: release-artifacts
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          archive="portfolio-dist-${GITHUB_SHA}.tar.gz"
+          tar -tzf "$archive" --quoting-style=escape | node -e '
+            const fs = require("node:fs");
+            for (const name of fs.readFileSync(0, "utf8").split("\n").filter(Boolean)) {
+              if (name.startsWith("/") || /^[a-z]:/i.test(name) || name.includes("\\") || name.split("/").some(part => part === ".." || part.toLowerCase() === ".git")) {
+                throw new Error("Unsafe release archive path");
+              }
+            }
+          '
+          tar -tvzf "$archive" --quoting-style=escape | node -e '
+            const fs = require("node:fs");
+            if (fs.readFileSync(0, "utf8").split("\n").filter(Boolean).some(line => !["-", "d"].includes(line[0]))) {
+              throw new Error("Release archive must contain only regular files and directories");
+            }
+          '
+          mkdir site
+          tar -xzf "$archive" --no-same-owner --no-same-permissions -C site
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const assert = require("node:assert/strict");
+            function inspect(directory) {
+              for (const name of fs.readdirSync(directory)) {
+                const file = path.join(directory, name);
+                const info = fs.lstatSync(file);
+                assert.notEqual(name.toLowerCase(), ".git", "Git metadata in release site");
+                assert.ok(info.isFile() || info.isDirectory(), "Unsafe release site entry");
+                if (info.isDirectory()) inspect(file);
+              }
+            }
+            inspect("site");
+            assert.equal(JSON.parse(fs.readFileSync("site/release.json", "utf8")).commit, process.env.GITHUB_SHA);
+          '
+      - name: Publish checked build to GitHub Pages
+        working-directory: release-artifacts/site
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           DEPLOY_EMAIL: ${{ secrets.EMAIL }}
         run: |
           : "${GH_TOKEN:?GH_TOKEN secret is required}" "${DEPLOY_EMAIL:?EMAIL secret is required}"
-          git init --initial-branch=gh-pages
-          git config user.email "$DEPLOY_EMAIL"
-          git config user.name "$GITHUB_ACTOR"
-          git add -A
-          git commit -m 'deploy'
-          git push --force "https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
-        shell: bash
+          deploy_repo="$RUNNER_TEMP/portfolio-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          test ! -e "$deploy_repo"
+          git init --initial-branch=gh-pages "$deploy_repo"
+          git -C "$deploy_repo" config core.hooksPath /dev/null
+          git -C "$deploy_repo" config user.email "$DEPLOY_EMAIL"
+          git -C "$deploy_repo" config user.name "$GITHUB_ACTOR"
+          git -C "$deploy_repo" --work-tree="$PWD" add -A
+          git -C "$deploy_repo" --work-tree="$PWD" commit -m 'deploy'
+          git -C "$deploy_repo" push --force "https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
