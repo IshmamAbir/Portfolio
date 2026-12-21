@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   windows-tooling:
@@ -213,6 +213,16 @@ jobs:
     timeout-minutes: 10
     needs: [deploy-project, linux-validation]
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages-production
+      cancel-in-progress: false
     steps:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -260,19 +270,15 @@ jobs:
             inspect("site");
             assert.equal(JSON.parse(fs.readFileSync("site/release.json", "utf8")).commit, process.env.GITHUB_SHA);
           '
-      - name: Publish checked build to GitHub Pages
-        working-directory: release-artifacts/site
-        env:
-          GH_TOKEN: ${{ secrets.GH_TOKEN }}
-          DEPLOY_EMAIL: ${{ secrets.EMAIL }}
-        run: |
-          : "${GH_TOKEN:?GH_TOKEN secret is required}" "${DEPLOY_EMAIL:?EMAIL secret is required}"
-          deploy_repo="$RUNNER_TEMP/portfolio-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          test ! -e "$deploy_repo"
-          git init --initial-branch=gh-pages "$deploy_repo"
-          git -C "$deploy_repo" config core.hooksPath /dev/null
-          git -C "$deploy_repo" config user.email "$DEPLOY_EMAIL"
-          git -C "$deploy_repo" config user.name "$GITHUB_ACTOR"
-          git -C "$deploy_repo" --work-tree="$PWD" add -A
-          git -C "$deploy_repo" --work-tree="$PWD" commit -m 'deploy'
-          git -C "$deploy_repo" push --force "https://${GITHUB_ACTOR}:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Upload verified Pages site
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release-artifacts/site
+      - name: Deploy verified Pages site
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
