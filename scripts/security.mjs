@@ -277,7 +277,7 @@ export function gradeCodeqlDirectory(root, directory, language) {
   const policy = loadPolicy(root);
   const metadata = readJson(regularFile(root, path.join(directory, "run.json")));
   if (metadata.language !== language || JSON.stringify(metadata.source) !== JSON.stringify(sourceIdentity(root))) throw new Error("CodeQL source/policy changed since preparation");
-  const sarif = regularFile(root, path.join(directory, language === "actions" ? "actions.sarif" : "javascript.sarif"));
+  const sarif = regularFile(root, path.join(directory, "reports", language === "actions" ? "actions.sarif" : "javascript.sarif"));
   if (fs.statSync(sarif).mtimeMs < metadata.startedAt) throw new Error("Stale CodeQL report");
   const findings = sarifFindings(readJson(sarif), language, { expectedFiles: metadata.expectedFiles, queryDigest: policy.codeql.queryDigests[language] });
   const result = { ...gradeFindings(findings, policy, { approvalDigest: process.env.PORTFOLIO_SECURITY_APPROVED_EXCEPTIONS_SHA256 }), source: metadata.source, language, codeql: policy.codeql.bundleVersion, at: new Date().toISOString() };

@@ -166,7 +166,7 @@ jobs:
       - name: Analyze complete source
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          output: output/security/codeql-${{ matrix.language }}
+          output: output/security/codeql-${{ matrix.language }}/reports
           category: /language:${{ matrix.language }}
           upload-database: false
       - name: Block qualifying findings from complete SARIF

@@ -99,3 +99,28 @@ test("doctor security mode rejects a missing scanner before reporting readiness"
   const row = inspectEnvironment({ root, bootstrap: true, security: true }).find(row => row.name === "Security");
   assert.equal(row?.status, "FAIL");
 });
+
+test("CodeQL analysis can recreate its report directory without deleting source-bound run metadata", async t => {
+  const { prepareCodeql, gradeCodeqlDirectory } = await api();
+  const root = rootFor(t);
+  fs.copyFileSync(path.join(__dirname, "../security-policy.json"), path.join(root, "security-policy.json"));
+  fs.mkdirSync(path.join(root, ".github/workflows"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".github/workflows/example.yml"), "name: fixture\n", "utf8");
+  execFileSync("git", ["-c", "init.templateDir=", "init", "--quiet"], { cwd: root });
+  execFileSync("git", ["add", "."], { cwd: root });
+  execFileSync("git", ["-c", "core.hooksPath=", "-c", "commit.gpgSign=false", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "fixture"], { cwd: root });
+  const directory = prepareCodeql(root, "actions");
+  const workflow = fs.readFileSync(path.join(__dirname, "../.github/workflows/deploy.yml"), "utf8");
+  const configured = workflow.split("- name: Analyze complete source")[1].match(/output: ([^\r\n]+)/)[1].trim().replace("${{ matrix.language }}", "actions");
+  const reports = path.resolve(root, configured);
+  assert.ok(reports === directory || path.dirname(reports) === directory);
+  fs.mkdirSync(reports, { recursive: true });
+  // The real analyzer removes/recreates its configured output directory.
+  fs.rmSync(reports, { recursive: true });
+  fs.mkdirSync(reports);
+  fs.writeFileSync(path.join(reports, "actions.sarif"), "{}\n", "utf8");
+  assert.equal(fs.existsSync(path.join(directory, "run.json")), true);
+  // Reaching SARIF validation proves both the independent metadata and report
+  // were read. An incomplete report must still fail closed.
+  assert.throws(() => gradeCodeqlDirectory(root, directory, "actions"), /Missing CodeQL language\/report/);
+});
