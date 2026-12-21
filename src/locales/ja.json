@@ -27,6 +27,7 @@
     "hero_link": "AIエージェント・作業の自動化・ローカルLLMを学ぶ"
   },
   "blueprint": {
+    "profile_language": "プロフィールのコード言語",
     "japan": "日本",
     "profile_caption": "バックエンドとウェブアプリ",
     "problem": "解決したいこと",

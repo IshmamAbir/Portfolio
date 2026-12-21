@@ -17,9 +17,13 @@
           <a href="#ai-workbench">{{ $t("ai_workbench.hero_link") }} <span aria-hidden="true">→</span></a>
         </p>
       </div>
-      <div class="profile-panel blueprint-grid" aria-hidden="true">
-        <div class="profile-tab"><span class="code-file-mark">{ }</span>profile.go</div>
-        <pre class="profile-code"><code><span class="code-keyword">package</span> portfolio
+      <div class="profile-panel blueprint-grid">
+        <v-tabs :model-value="profileLanguage" class="profile-tabs" :aria-label="$t('blueprint.profile_language')" hide-slider height="52" @update:model-value="setProfileLanguage">
+          <v-tab id="profile-tab-go" value="go" class="profile-tab" aria-controls="profile-code-go" :ripple="false" @focus="setProfileLanguage('go')"><span class="code-file-mark" aria-hidden="true">{ }</span>portfolio.go</v-tab>
+          <v-tab id="profile-tab-java" value="java" class="profile-tab" aria-controls="profile-code-java" :ripple="false" @focus="setProfileLanguage('java')"><span class="code-file-mark" aria-hidden="true">{ }</span>Portfolio.java</v-tab>
+        </v-tabs>
+        <div class="profile-code-panels">
+          <pre id="profile-code-go" class="profile-code" :class="{ 'is-active': profileLanguage === 'go' }" role="tabpanel" aria-labelledby="profile-tab-go" :aria-hidden="profileLanguage !== 'go'" :tabindex="profileLanguage === 'go' ? 0 : -1"><code><span class="code-keyword">package</span> portfolio
 
 <span class="code-keyword">var</span> profile = <span class="code-keyword">map</span>[string]any{
   <span class="code-key">"name"</span>:  "{{ user.getLocalizedProperty("fullName") }}",
@@ -28,7 +32,18 @@
     "Go", "Java", "Vue",
   },
 }</code></pre>
-        <div class="profile-caption"><span class="caption-rule"></span>{{ $t("blueprint.profile_caption") }}</div>
+          <pre id="profile-code-java" class="profile-code" :class="{ 'is-active': profileLanguage === 'java' }" role="tabpanel" aria-labelledby="profile-tab-java" :aria-hidden="profileLanguage !== 'java'" :tabindex="profileLanguage === 'java' ? 0 : -1"><code><span class="code-keyword">package</span> portfolio;
+
+<span class="code-keyword">public class</span> Portfolio {
+  <span class="code-keyword">private final</span> String <span class="code-key">name</span> =
+      "{{ user.getLocalizedProperty("fullName") }}";
+  <span class="code-keyword">private final</span> String <span class="code-key">based</span> = "{{ $t("blueprint.japan") }}";
+  <span class="code-keyword">private final</span> String[] <span class="code-key">stack</span> = {
+    "Go", "Java", "Vue"
+  };
+}</code></pre>
+        </div>
+        <div class="profile-caption"><span class="caption-rule" aria-hidden="true"></span>{{ $t("blueprint.profile_caption") }}</div>
       </div>
     </div>
   </section>
@@ -37,13 +52,21 @@
 import { mapState } from "pinia";
 import { useUserStore } from "@/stores/user.store";
 import { PortfolioService } from "@/services/portfolio.service";
+import { initialProfileLanguage, savePreference } from "@/includes/preferences";
 export default {
   name: "AppSlider",
   emits: ["open-cv"],
-  data: () => ({ socials: [] }),
+  data: () => ({ socials: [], profileLanguage: initialProfileLanguage() }),
   computed: {
     ...mapState(useUserStore, ["user"]),
     professionalSocials() { return this.socials.filter(item => ["GitHub", "LinkedIn"].includes(item.title)); },
+  },
+  methods: {
+    setProfileLanguage(value) {
+      if (!["go", "java"].includes(value) || value === this.profileLanguage) return;
+      this.profileLanguage = value;
+      savePreference("portfolio-profile-language", value);
+    },
   },
   async created() { this.socials = await PortfolioService.getSocialMediaItems(); },
 };
@@ -62,9 +85,17 @@ h1 { font-size: clamp(2.5rem, 4.7vw, 3.75rem); letter-spacing: -.055em; line-hei
 .hero-interest { margin: 24px 0 0; font-family: var(--font-mono); font-size: .875rem; line-height: 1.8; }
 .hero-interest a { text-decoration-thickness: 1px; }
 .profile-panel { border: 1px solid rgb(var(--v-theme-outline)); border-radius: 8px; overflow: hidden; position: relative; }
-.profile-tab { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid rgb(var(--v-theme-outline)); background: rgb(var(--v-theme-surface)); font-family: var(--font-mono); font-size: .875rem; }
+.profile-tabs { border-bottom: 1px solid rgb(var(--v-theme-outline)); background: rgb(var(--v-theme-surface)); }
+.profile-tab { padding-inline: 12px; min-width: 0; font-family: var(--font-mono); font-size: .8125rem; letter-spacing: 0; text-transform: none; border-bottom: 2px solid transparent; }
+.profile-tab :deep(.v-btn__content) { gap: 8px; }
+.profile-tab + .profile-tab { border-left: 1px solid rgb(var(--v-theme-outline)); }
+.profile-tab:last-child { border-right: 1px solid rgb(var(--v-theme-outline)); }
+.profile-tab.v-tab--selected { color: rgb(var(--v-theme-primary)); background-color: rgba(0, 0, 0, 0.06); border-bottom-color: currentColor; }
+.profile-tab:focus-visible, .profile-code:focus-visible { outline-offset: -4px; }
 .code-file-mark { color: rgb(var(--v-theme-primary)); }
-.profile-code { padding: 32px 24px; margin: 0; font-family: var(--font-mono); font-size: .875rem; line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-code-panels { display: grid; }
+.profile-code { grid-area: 1 / 1; min-width: 0; visibility: hidden; padding: 32px 24px; margin: 0; font-family: var(--font-mono); font-size: .875rem; line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.profile-code.is-active { visibility: visible; }
 .profile-code code { font: inherit; }
 .code-keyword { color: rgb(var(--v-theme-primary)); font-weight: 500; }
 .code-key { color: rgb(var(--v-theme-secondary)); }
@@ -80,6 +111,6 @@ h1 { font-size: clamp(2.5rem, 4.7vw, 3.75rem); letter-spacing: -.055em; line-hei
   .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   h1 { font-size: clamp(2.25rem, 7vw, 3rem); max-width: 600px; }
   .hero-summary, .hero-name { font-size: 1rem; }
-  .profile-tab, .profile-caption { padding-inline: 20px; }
+  .profile-caption { padding-inline: 20px; }
 }
 </style>
