@@ -44,7 +44,8 @@ Before mutation, mark applicable authority/source/version/checks/hosted/artifact
 Missing evidence stays missing. Passing PR checks alone do not prove stable production readiness.
 Never use git push --tags or create floating aliases unless requested.
 Main pushes deploy. Tags do not trigger this workflow.
-Rollback: redeploy retained working artifact with recorded SHA; preserve its tag.
+Pages publishes the verified artifact through GitHub Actions, using the github-pages environment and deployment-job-only Pages/OIDC permissions. No branch push or custom deployment token is required.
+For migration, verification, and rollback, follow the [Pages procedure](pages-actions-migration.md). Preserve the exact working archive/checksum and its tag; an old run is not a rollback mechanism if its artifact has expired or the run uses the retired branch publisher.
 
 ## Adoption history
 December 16, 2026 snapshot: package 0.0.1; remote main e3cb69f; local v0.0.1/v0.0.2; no remote tags returned.

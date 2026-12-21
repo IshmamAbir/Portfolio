@@ -29,7 +29,6 @@ Run the checks below before submitting changes. Keep application behavior, local
 | npm run security | Dependencies + current/history secrets; CodeQL stays CI-required |
 | npm run security:setup | Verified scanner download into ignored project cache |
 | npm run check:product | Product checks only; CI combines these with the separate security gate |
-| npm run deploy | Legacy publication command; requires explicit release/deployment authority |
 
 ## Application
 - Home: introduction, projects, experience, AI Workbench, writing, contact.
@@ -49,16 +48,17 @@ Run the checks below before submitting changes. Keep application behavior, local
 - Windows tooling, Linux product checks, and Portfolio security checks feed required status Portfolio checks.
 - Security: npm audit, Gitleaks, CodeQL JavaScript/Actions. High/critical and secrets block; moderate warns. PR/main only.
 - Main push: successful checks permit a separate deployment job.
-- Deployment consumes the retained checked archive, verifies SHA-256/source marker, and publishes to gh-pages.
-- Release archives reject unsafe paths, links and Git metadata. Publication uses fresh Git metadata outside the extracted site.
-- Deployment credentials exist only in the deployment step.
+- Deployment consumes this run's retained checked archive, verifies SHA-256/source marker, and uploads the extracted site for native Pages deployment.
+- Release archives reject unsafe paths, links and Git metadata. The checked site is deployed without rebuilding or creating Git commits.
+- Only the deployment job receives Pages/OIDC write permissions, through the built-in token and github-pages environment. No custom deployment token/email is needed.
+- Production deployments are serialized without cancelling an active deployment. Superseded PR checks can be cancelled.
 - A local build proves no hosted result. Check public homepage, pasted About URL/refresh, assets, CV, missing-route status, languages/themes, keyboard, and mobile behavior.
 - Reverify repository rulesets and required status checks before release.
 - Solo maintenance needs no invented second-human approval gate.
 
 ## Release
 Canonical repository: IshmamAbir/Portfolio. Former Portfolio-frontend origin redirects there.
-Recorded Pages destination: gh-pages root at https://ishmamabir.github.io/Portfolio/. Reverify before release.
+Pages destination: https://ishmamabir.github.io/Portfolio/. The workflow requires Settings > Pages > Source: GitHub Actions; see the [migration and rollback procedure](docs/pages-actions-migration.md). Reverify live settings before release.
 Main pushes deploy. Tags do not trigger this workflow.
 
 Follow the [release procedure](docs/version-tag-adoption-plan.md) and [Release Please operation](docs/release-please-setup.md).

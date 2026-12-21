@@ -32,33 +32,61 @@ function shell() {
   throw new Error("Git for Windows Bash is required to verify deployment archive handling");
 }
 
-test("deployment extracts a valid site and rejects Git metadata, traversal and linked archive entries", t => {
+test("deployment extracts only intact, safe archives for the current source commit", t => {
   const workflow = fs.readFileSync(path.resolve(".github/workflows/deploy.yml"), "utf8").replace(/\r\n/g, "\n");
-  const block = workflow.split("      - name: Verify and extract checked build")[1].split("      - name: Publish checked build")[0].split("        run: |\n")[1];
+  const block = workflow.split("      - name: Verify and extract checked build")[1].split(/\n {6}- /)[0].split("        run: |\n")[1];
   assert.ok(block, "deployment verification step exists");
   const script = block.split("\n").map(line => line.startsWith("          ") ? line.slice(10) : line).join("\n");
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "portfolio-artifact-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const sha = "1".repeat(40);
   const archiveName = `portfolio-dist-${sha}.tar.gz`;
-  const common = [entry("./index.html", "0", "<html>Safe</html>"), entry("./release.json", "0", JSON.stringify({ commit: sha }))];
   const cases = [
     ["valid", [], true],
     ["git-hook", [entry("./.git/hooks/pre-commit", "0", "must not execute")], false],
     ["traversal", [entry("../escaped.txt", "0", "must not escape")], false],
     ["symlink", [entry("./linked", "2", "", "../outside")], false],
     ["hardlink", [entry("./linked", "1", "", "./index.html")], false],
+    ["checksum-mismatch", [], false],
+    ["wrong-commit", [], false],
   ];
   for (const [name, extra, expected] of cases) {
     const directory = path.join(root, name);
     fs.mkdirSync(directory);
+    const commit = name === "wrong-commit" ? "2".repeat(40) : sha;
+    const common = [entry("./index.html", "0", "<html>Safe</html>"), entry("./release.json", "0", JSON.stringify({ commit }))];
     const archive = zlib.gzipSync(Buffer.concat([...common, ...extra, Buffer.alloc(1024)]));
     fs.writeFileSync(path.join(directory, archiveName), archive);
-    fs.writeFileSync(path.join(directory, "SHA256SUMS.txt"), crypto.createHash("sha256").update(archive).digest("hex") + "  " + archiveName + "\n", "utf8");
+    const checksum = name === "checksum-mismatch" ? "0".repeat(64) : crypto.createHash("sha256").update(archive).digest("hex");
+    fs.writeFileSync(path.join(directory, "SHA256SUMS.txt"), checksum + "  " + archiveName + "\n", "utf8");
     const result = spawnSync(shell(), ["--noprofile", "--norc", "-e", "-o", "pipefail", "-c", script], { cwd: directory, env: { ...process.env, GITHUB_SHA: sha }, encoding: "utf8", windowsHide: true });
     if (expected) assert.equal(result.status, 0, result.stdout + result.stderr + result.error);
     else assert.notEqual(result.status, 0, name);
     assert.equal(fs.existsSync(path.join(root, "escaped.txt")), false);
     assert.equal(fs.existsSync(path.join(directory, "site/.git")), false);
   }
+});
+
+test("Pages deployment is gated, scoped and publishes the verified artifact without branch credentials", () => {
+  const workflow = fs.readFileSync(path.resolve(".github/workflows/deploy.yml"), "utf8").replace(/\r\n/g, "\n");
+  const [checks, deploy] = workflow.split("\n  deploy:\n");
+  assert.ok(deploy, "separate deployment job exists");
+  assert.match(checks, /cancel-in-progress: \$\{\{ github\.event_name == 'pull_request' \}\}/);
+  assert.doesNotMatch(checks, /pages: write|id-token: write/);
+  assert.match(deploy, /needs: \[deploy-project, linux-validation\]/);
+  assert.match(deploy, /if: \$\{\{ github\.event_name == 'push' && github\.ref == 'refs\/heads\/main' \}\}/);
+  assert.match(deploy, /permissions:\n {6}contents: read\n {6}pages: write\n {6}id-token: write/);
+  assert.match(deploy, /environment:\n {6}name: github-pages\n {6}url: \$\{\{ steps\.deployment\.outputs\.page_url \}\}/);
+  assert.match(deploy, /concurrency:\n {6}group: pages-production\n {6}cancel-in-progress: false/);
+  assert.match(deploy, /artifact-ids: \$\{\{ needs\.linux-validation\.outputs\.artifact-id \}\}/);
+  assert.ok(deploy.indexOf("Verify and extract checked build") < deploy.indexOf("uses: actions/upload-pages-artifact@"));
+  for (const action of ["configure-pages", "upload-pages-artifact", "deploy-pages"]) {
+    assert.match(deploy, new RegExp(`uses: actions/${action}@[a-f0-9]{40}\\b`));
+  }
+  assert.match(deploy, /path: release-artifacts\/site/);
+  assert.match(deploy, /id: deployment\n {8}uses: actions\/deploy-pages@/);
+  const artifactName = "github-pages-${{ github.run_id }}-${{ github.run_attempt }}";
+  assert.ok(deploy.includes(`name: ${artifactName}`), "Pages uploads are unique per run attempt");
+  assert.ok(deploy.includes(`artifact_name: ${artifactName}`), "Pages deploys only this attempt's upload");
+  assert.doesNotMatch(workflow, /secrets\.(GH_TOKEN|EMAIL)|git init|git .*push --force/);
 });
