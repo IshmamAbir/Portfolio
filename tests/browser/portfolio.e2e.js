@@ -3,7 +3,7 @@ const messages = { en: require("../../src/locales/en.json"), ja: require("../../
 const errors = new WeakMap();
 const articles = [{ id: 101, title: "Controlled article", url: "https://dev.to/fixture/article", published_at: "2026-12-01T00:00:00Z", reading_time_minutes: 3, public_reactions_count: 12 }];
 
-test.beforeEach(async ({ page }, testInfo) => {
+test.beforeEach(async ({ page, context }, testInfo) => {
   const { locale, theme } = testInfo.project.metadata;
   errors.set(page, []);
   page.on("pageerror", error => errors.get(page).push(error.message));
@@ -11,11 +11,15 @@ test.beforeEach(async ({ page }, testInfo) => {
     const url = new URL(response.url());
     if (url.origin === "http://127.0.0.1:4173" && response.status() >= 400 && url.pathname !== "/Portfolio/missing-agent-check") errors.get(page).push("First-party HTTP " + response.status() + ": " + url.pathname);
   });
-  await page.addInitScript(({ locale, theme }) => {
+  await context.addInitScript(({ locale, theme, blockStorage }) => {
     if (!localStorage.getItem("portfolio-locale")) localStorage.setItem("portfolio-locale", locale);
     if (!localStorage.getItem("portfolio-theme")) localStorage.setItem("portfolio-theme", theme);
-  }, { locale, theme });
-  await page.route("**/*", route => {
+    if (blockStorage) Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get() { throw new Error("Storage is blocked"); },
+    });
+  }, { locale, theme, blockStorage: testInfo.title === "profile tabs work with blocked storage" });
+  await context.route("**/*", route => {
     const url = new URL(route.request().url());
     if (url.origin === "http://127.0.0.1:4173") return route.continue();
     if (url.origin === "https://api.github.com") return route.fulfill({ json: { stargazers_count: 12 } });
@@ -34,6 +38,86 @@ async function openMenu(page, labels) {
   await page.getByRole("button", { name: labels.ui.open_menu, exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
 }
+
+test("profile tabs switch and persist across visits", async ({ page, context }) => {
+  await page.goto("./");
+  const go = page.getByRole("tab", { name: "portfolio.go", exact: true });
+  const java = page.getByRole("tab", { name: "Portfolio.java", exact: true });
+  await expect(go).toHaveAttribute("aria-selected", "true");
+  expect(await page.evaluate(() => localStorage.getItem("portfolio-profile-language"))).toBeNull();
+  await java.click();
+  await expect(java).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toHaveCount(1);
+  await expect(page.getByRole("tabpanel")).toContainText("public class Portfolio");
+  expect(await page.evaluate(() => localStorage.getItem("portfolio-profile-language"))).toBe("java");
+  await page.reload();
+  await expect(java).toHaveAttribute("aria-selected", "true");
+  const reopened = await context.newPage();
+  reopened.on("pageerror", error => errors.get(page).push(error.message));
+  try {
+    await reopened.goto("./");
+    await expect(reopened.getByRole("tab", { name: "Portfolio.java", exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(reopened.getByRole("tabpanel")).toContainText("public class Portfolio");
+  } finally {
+    await reopened.close();
+  }
+  await go.click();
+  expect(await page.evaluate(() => localStorage.getItem("portfolio-profile-language"))).toBe("go");
+  await page.reload();
+  await expect(go).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toContainText("var profile = map[string]any");
+});
+
+test("profile tabs support keyboard navigation", async ({ page }, testInfo) => {
+  await page.goto("./");
+  const tabs = page.getByRole("tablist", { name: messages[testInfo.project.metadata.locale].blueprint.profile_language });
+  await expect(tabs).toBeVisible();
+  const go = tabs.getByRole("tab", { name: "portfolio.go", exact: true });
+  const java = tabs.getByRole("tab", { name: "Portfolio.java", exact: true });
+  await go.focus();
+  for (const [key, selected] of [["ArrowRight", java], ["Home", go], ["End", java], ["ArrowLeft", go]]) {
+    await page.keyboard.press(key);
+    await expect(selected).toBeFocused();
+    await expect(selected).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel")).toHaveCount(1);
+    const panel = page.getByRole("tabpanel");
+    expect(await selected.getAttribute("aria-controls")).toBe(await panel.getAttribute("id"));
+    expect(await panel.getAttribute("aria-labelledby")).toBe(await selected.getAttribute("id"));
+  }
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("tabpanel")).toBeFocused();
+});
+
+test("profile tabs work with blocked storage", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("tab", { name: "portfolio.go", exact: true })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Portfolio.java", exact: true }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("public class Portfolio");
+  await page.getByRole("tab", { name: "portfolio.go", exact: true }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("var profile = map[string]any");
+});
+
+test("profile tabs preserve content and layout", async ({ page }, testInfo) => {
+  const { locale, theme } = testInfo.project.metadata;
+  await page.goto("./");
+  await page.evaluate(() => document.fonts.ready);
+  const card = page.locator(".profile-panel");
+  const initialHeight = (await card.boundingBox()).height;
+  const name = await page.locator(".hero-name").innerText();
+  for (const filename of ["Portfolio.java", "portfolio.go"]) {
+    const tab = page.getByRole("tab", { name: filename, exact: true });
+    await tab.click();
+    const panel = page.getByRole("tabpanel");
+    for (const text of [name, messages[locale].blueprint.japan, "Go", "Java", "Vue"]) {
+      await expect(panel).toContainText(text);
+    }
+    expect(Math.abs((await card.boundingBox()).height - initialHeight)).toBeLessThanOrEqual(1);
+    expect((await tab.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(page.locator(".v-application")).toHaveClass(new RegExp("v-theme--" + theme));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  }
+});
 
 test("navigation, preference persistence, direct entries, and legacy anchors", async ({ page }, testInfo) => {
   const { locale, theme } = testInfo.project.metadata;

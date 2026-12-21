@@ -23,3 +23,7 @@ export function initialLocale() {
 export function initialTheme() {
   return readPreference("portfolio-theme", ["light", "dark"], "light");
 }
+
+export function initialProfileLanguage() {
+  return readPreference("portfolio-profile-language", ["go", "java"], "go");
+}

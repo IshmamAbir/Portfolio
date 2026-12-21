@@ -27,6 +27,7 @@
     "hero_link": "Exploring AI agents, automation & local LLMs"
   },
   "blueprint": {
+    "profile_language": "Profile code language",
     "japan": "Japan",
     "profile_caption": "Backend systems. Web applications.",
     "problem": "The problem",
