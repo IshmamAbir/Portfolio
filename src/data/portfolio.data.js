@@ -1,3 +1,5 @@
+import { siteIdentity } from "../../shared/site/site.mjs";
+export { socialItems } from "../../shared/site/site.mjs";
 import blueprintLight from "@/assets/images/blueprint-light.webp";
 import blueprintDark from "@/assets/images/blueprint-dark.webp";
 
@@ -147,32 +149,6 @@ export const achievements = [
 
 // copied from GptHeader.vue
 // search social icons at https://feathericons.com/
-export const socialItems = [
-  {
-    title: "GitHub",
-    icon: "github",
-    url: "https://github.com/IshmamAbir",
-  },
-  { title: "Mail", icon: "mail", url: "mailto:ishmam.cse@gmail.com" },
-  {
-    title: "LinkedIn",
-    icon: "linkedin",
-    url: "https://www.linkedin.com/in/ishmam-abir/",
-    primaryContact: true,
-  },
-  {
-    title: "Youtube",
-    icon: "youtube",
-    url: "https://www.youtube.com/@ishmam_abir",
-  },
-  { title: "Dev.to", icon: "pocket", url: "https://dev.to/ishmam_abir" },
-  {
-    title: "Instagram",
-    icon: "instagram",
-    url: "https://www.instagram.com/ishmam.abir",
-  },
-];
-
 export const userData = {
   first_name_en: "Ishmam",
   middle_name_en: "Abir",
@@ -181,7 +157,7 @@ export const userData = {
   middle_name_ja: "アビル",
   last_name_ja: "チョウドリ",
   designation_en: "Software Development Engineer",
-  email: "ishmam.cse@gmail.com",
+  email: siteIdentity.email,
   designation_ja: "ソフトウェア開発エンジニア",
   hero_headline_en: "I build reliable backend systems.",
   hero_headline_ja: "安心して使えるバックエンドを作ります。",
@@ -306,7 +282,7 @@ export const userData = {
   center_image_dark: blueprintDark,
   sidebar_image: "files/ishmam_sidebar.jpg",
   bottom_image: "files/contact/bottom_image.jpg",
-  cv: "files/cv/ishmam_cv.pdf",
+  cv: siteIdentity.cvPath,
   banner_designation: {
     en: [
       "Software Engineer",

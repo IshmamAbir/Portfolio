@@ -127,7 +127,8 @@
     "back_to_top": "Back to top",
     "pdf_error": "If the preview does not load, open the PDF directly.",
     "page_title": "Ishmam Abir Chowdhury — Software Engineer",
-    "page_description": "Software engineer in Japan working with Go, Java, and Vue. Explore backend projects, professional experience, and technical writing."
+    "page_description": "Software engineer in Japan working with Go, Java, and Vue. Explore backend projects, professional experience, and technical writing.",
+    "tools": "Tools"
   },
   "about_content": {
     "page_title": "About — Ishmam Abir Chowdhury",
@@ -179,5 +180,11 @@
     "empty": "New articles will appear here. You can also explore my writing on DEV.",
     "error": "Articles could not be loaded. Please try again or read them on DEV.",
     "retry": "Try again"
+  },
+  "tools_menu": {
+    "toggle": "Toggle tools shortcuts",
+    "all": "Show all tools & softwares",
+    "coming-soon": "Coming soon",
+    "available": "Available"
   }
 }

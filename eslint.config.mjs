@@ -17,6 +17,7 @@ export default defineConfig([
       "cypress/screenshots/**",
       ".vscode/**",
       ".idea/**",
+      ".agent-local/**",
     ],
   },
   {
@@ -24,7 +25,7 @@ export default defineConfig([
     extends: [js.configs.recommended, pluginVue.configs["flat/essential"]],
   },
   {
-    files: ["src/**/*.{js,jsx,vue}"],
+    files: ["src/**/*.{js,jsx,vue}", "apps/*/src/**/*.{js,jsx,vue}", "shared/ui/**/*.{js,vue}"],
     languageOptions: { globals: globals.browser },
     rules: {
       "no-console": ["error", { allow: ["warn", "error"] }],
@@ -37,8 +38,8 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/**/*.{js,jsx,vue}"],
-    ignores: ["src/services/**"],
+    files: ["src/**/*.{js,jsx,vue}", "apps/*/src/**/*.{js,jsx,vue}", "shared/ui/**/*.{js,vue}"],
+    ignores: ["src/services/**", "apps/*/src/services/**"],
     rules: {
       "no-restricted-globals": ["error", { name: "fetch", message: "Put remote requests in src/services/." }],
       "no-restricted-properties": ["error",
@@ -48,13 +49,13 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/{model,services}/**/*.js"],
+    files: ["src/{model,services}/**/*.js", "apps/*/src/{model,services}/**/*.js"],
     rules: {
       "no-restricted-imports": ["error", { patterns: [{ group: ["@/components/**", "@/views/**", "@/plugins/**", "../components/**", "../views/**", "../plugins/**", "**/*.vue", "vuetify", "vuetify/*"], message: "Models/services must not import presentation code." }] }],
     },
   },
   {
-    files: ["scripts/**/*.{js,cjs,mjs}", "tests/**/*.{js,cjs,mjs}", "vite.config.mjs", "eslint.config.mjs", "playwright.config.mjs"],
+    files: ["scripts/**/*.{js,cjs,mjs}", "tests/**/*.{js,cjs,mjs}", "apps/*/scripts/**/*.{js,cjs,mjs}", "apps/*/tests/**/*.{js,cjs,mjs}", "shared/**/*.mjs", "apps/*/*.mjs", "vite.config.mjs", "eslint.config.mjs", "playwright.config.mjs"],
     languageOptions: { globals: globals.node },
   },
   {
@@ -63,6 +64,10 @@ export default defineConfig([
   },
   {
     files: ["tests/browser/**/*.js"],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    files: ["apps/*/tests/browser/**/*.js"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 ]);

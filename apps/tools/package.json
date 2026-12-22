@@ -1,0 +1,18 @@
+{
+  "name": "@portfolio/tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "^22.13.0 || >=24.0.0" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
+    "build": "vite build",
+    "postbuild": "node scripts/postbuild.cjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort",
+    "test": "node --test tests/*.spec.mjs",
+    "test:browser": "playwright test",
+    "lint:check": "eslint ."
+  },
+  "dependencies": { "vue": "^3.5.47", "vue-i18n": "^11.5.0", "vue-router": "^4.1.6", "vuetify": "^3.13.8" },
+  "devDependencies": { "@playwright/test": "1.66.0", "@vitejs/plugin-vue": "^6.1.1", "sass": "^1.109.0", "vite": "^8.4.3", "vite-plugin-vuetify": "^2.1.3" }
+}

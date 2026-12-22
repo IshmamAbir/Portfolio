@@ -1,6 +1,9 @@
 const { test, expect } = require("@playwright/test");
 const messages = { en: require("../../src/locales/en.json"), ja: require("../../src/locales/ja.json") };
 const errors = new WeakMap();
+const toolsHeader = process.env.TOOLS_HEADER_TESTS === "1";
+const portfolioOrigin = `http://127.0.0.1:${process.env.PORTFOLIO_TEST_PORT || '4173'}`;
+const toolsOrigin = `http://127.0.0.1:${process.env.TOOLS_TEST_PORT || '4174'}`;
 const articles = [{ id: 101, title: "Controlled article", url: "https://dev.to/fixture/article", published_at: "2026-12-01T00:00:00Z", reading_time_minutes: 3, public_reactions_count: 12 }];
 
 test.beforeEach(async ({ page, context }, testInfo) => {
@@ -9,7 +12,7 @@ test.beforeEach(async ({ page, context }, testInfo) => {
   page.on("pageerror", error => errors.get(page).push(error.message));
   page.on("response", response => {
     const url = new URL(response.url());
-    if (url.origin === "http://127.0.0.1:4173" && response.status() >= 400 && url.pathname !== "/Portfolio/missing-agent-check") errors.get(page).push("First-party HTTP " + response.status() + ": " + url.pathname);
+    if (url.origin === portfolioOrigin && response.status() >= 400 && url.pathname !== "/Portfolio/missing-agent-check") errors.get(page).push("First-party HTTP " + response.status() + ": " + url.pathname);
   });
   await context.addInitScript(({ locale, theme, blockStorage }) => {
     if (!localStorage.getItem("portfolio-locale")) localStorage.setItem("portfolio-locale", locale);
@@ -21,12 +24,61 @@ test.beforeEach(async ({ page, context }, testInfo) => {
   }, { locale, theme, blockStorage: testInfo.title === "profile tabs work with blocked storage" });
   await context.route("**/*", route => {
     const url = new URL(route.request().url());
-    if (url.origin === "http://127.0.0.1:4173") return route.continue();
+    if (url.origin === portfolioOrigin || (toolsHeader && url.origin === toolsOrigin)) return route.continue();
     if (url.origin === "https://api.github.com") return route.fulfill({ json: { stargazers_count: 12 } });
     if (url.origin === "https://dev.to" && url.pathname === "/api/articles") return route.fulfill({ json: articles });
     errors.get(page).push("Unexpected external request: " + url.origin);
     return route.abort();
   });
+});
+
+test("tools navigation stays hidden until the destination is configured", async ({ page }) => {
+  test.skip(toolsHeader, "configured-origin suite checks visible navigation");
+  await page.goto("./");
+  await expect(page.locator(".tools-navigation")).toHaveCount(0);
+});
+
+test("tools navigation supports hover, disclosure, keyboard and destination anchors", async ({ page }, testInfo) => {
+  test.skip(!toolsHeader, "requires the separate configured-origin build");
+  const labels = messages[testInfo.project.metadata.locale];
+  await page.goto("./");
+  const mobile = testInfo.project.use.viewport.width === 360;
+  if (mobile) await page.getByRole("button", { name: labels.ui.open_menu, exact: true }).click();
+  const group = page.locator(mobile ? ".mobile-links .tools-navigation" : ".desktop-nav .tools-navigation");
+  const trigger = group.getByRole("button", { name: labels.tools_menu.toggle, exact: true });
+  await expect(group.locator("a").first()).toHaveAttribute("href", toolsOrigin + "/");
+  if (!mobile && !testInfo.project.use.hasTouch) {
+    await group.hover();
+    await expect(page.locator(".tools-shortcuts:visible")).toBeVisible();
+    await page.locator(".tools-shortcuts:visible a").first().hover();
+    await page.waitForTimeout(250);
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await page.locator("#hero-heading").hover();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await group.hover();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await trigger.press("ArrowDown");
+    await expect(page.locator(".tools-shortcuts:visible a").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  }
+  const before = page.url();
+  if (testInfo.project.use.hasTouch) await trigger.tap();
+  else await trigger.click();
+  expect(page.url()).toBe(before);
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  const controls = await trigger.getAttribute("aria-controls");
+  await expect(page.locator("#" + controls)).toBeVisible();
+  const menu = page.locator(".tools-shortcuts:visible");
+  await expect(menu.locator("a")).toHaveCount(3);
+  await expect(menu.getByRole("link", { name: labels.tools_menu.all, exact: true })).toHaveAttribute("href", toolsOrigin + "/");
+  const shortcut = menu.locator("a").first();
+  await expect(shortcut).toHaveAttribute("href", toolsOrigin + "/#json-formatter");
+  await shortcut.click();
+  await expect(page).toHaveURL(toolsOrigin + "/#json-formatter");
+  await expect(page.locator("#json-formatter")).toBeFocused();
 });
 
 test.afterEach(async ({ page }) => {
