@@ -3,6 +3,19 @@ const { test } = require("node:test");
 const { createApp, watch } = require("vue");
 const { createI18n } = require("vue-i18n");
 
+test("shared shell labels remain equal in both apps", () => {
+  const keys = ["header.home", "header.language", "contact.email", ...["work", "experience", "ai_workbench", "about", "tools", "blog", "contact", "open_menu", "close_menu", "light_mode", "dark_mode", "switch_language", "skip_content", "footer_note", "view_cv", "back_to_top", "cv", "open_pdf", "pdf_error", "close"].map(key => "ui." + key), ...["toggle", "all", "available", "coming-soon"].map(key => "tools_menu." + key)];
+  const get = (object, key) => key.split(".").reduce((value, part) => value?.[part], object);
+  for (const locale of ["en", "ja"]) {
+    const portfolio = require(`../src/locales/${locale}.json`);
+    const tools = require(`../apps/tools/src/locales/${locale}.json`);
+    for (const key of keys) {
+      assert.equal(typeof get(portfolio, key), "string", key);
+      assert.equal(get(tools, key), get(portfolio, key), `${locale}: ${key}`);
+    }
+  }
+});
+
 test("build-time messages preserve both languages and plural forms", async () => {
   const { compileMessages } = await import("../scripts/compile-locales.mjs");
   for (const locale of ["en", "ja"]) {

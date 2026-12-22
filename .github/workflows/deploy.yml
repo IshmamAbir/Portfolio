@@ -1,6 +1,7 @@
 name: Portfolio CI and deployment
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -282,3 +283,134 @@ jobs:
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+  tools-validation:
+    name: Tools checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      artifact-id: ${{ steps.retain.outputs.artifact-id }}
+      changed: ${{ steps.changes.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm install --global npm@10.9.8
+      - run: npm ci
+      - run: node --use-system-ca node_modules/playwright/cli.js install --with-deps chromium
+      - run: npm run test:tools
+      - run: npm run lint:check
+      - run: npm run build:tools
+      - run: npm run test:tools:browser
+      - name: Build configured shell fixtures outside deployment outputs
+        run: node scripts/build-shell-fixtures.mjs
+      - name: Check configured header and cross-site links locally
+        env:
+          TOOLS_HEADER_TESTS: "1"
+        run: npm run test:browser -- --grep "tools navigation supports|shared shell"
+      - name: Detect tools publishing changes
+        id: changes
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          changed=false
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            changed=true
+          elif [ "$EVENT_NAME" = push ]; then
+            if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = 0000000000000000000000000000000000000000 ]; then
+              changed=true
+            elif git diff --name-only "$BEFORE_SHA" "$SOURCE_SHA" | grep -Eq '^(apps/tools/|shared/(tools|ui|site)/|public/(fonts|branding)/|files/cv/|\.node-version$|package(-lock)?\.json$|eslint\.config\.mjs$|playwright\.config\.mjs$|scripts/(policy|compile-locales|sync-tools-site|build-shell-fixtures)\.mjs$|tests/|src/(styles/settings\.scss|assets/icons/mdi\.json|locales/(en|ja)\.json)|\.github/workflows/deploy\.yml$)'; then
+              changed=true
+            fi
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      - name: Retain exact checked tools site and checksums
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          mkdir -p output/tools-release/site
+          cp -a apps/tools/dist/. output/tools-release/site/
+          node -e 'require("node:fs").writeFileSync("output/tools-release/site/release.json", JSON.stringify({commit: process.env.SOURCE_SHA}) + "\n", "utf8")'
+          cd output/tools-release/site
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > ../SHA256SUMS
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        id: retain
+        with:
+          name: tools-dist-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: output/tools-release/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
+
+  publish-tools:
+    name: Publish tools to separate repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [deploy-project, tools-validation]
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.TOOLS_PAGES_ENABLED == 'true' && needs.tools-validation.outputs.changed == 'true' }}
+    concurrency:
+      group: tools-pages-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.tools-validation.outputs.artifact-id }}
+          path: output/tools-release
+          merge-multiple: true
+      - name: Verify checksums and exact source commit
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          cd output/tools-release/site
+          sha256sum -c ../SHA256SUMS
+          node -e 'require("node:assert/strict").equal(JSON.parse(require("node:fs").readFileSync("release.json", "utf8")).commit, process.env.SOURCE_SHA)'
+      - name: Require publishing credentials
+        env:
+          APP_ID: ${{ secrets.TOOLS_PAGES_APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.TOOLS_PAGES_APP_PRIVATE_KEY }}
+        run: test -n "$APP_ID" && test -n "$APP_PRIVATE_KEY"
+      - uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        id: app-token
+        with:
+          app-id: ${{ secrets.TOOLS_PAGES_APP_ID }}
+          private-key: ${{ secrets.TOOLS_PAGES_APP_PRIVATE_KEY }}
+          owner: IshmamAbir
+          repositories: tools-pages
+          permission-contents: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: IshmamAbir/tools-pages
+          ref: gh-pages
+          token: ${{ steps.app-token.outputs.token }}
+          path: output/tools-publishing
+          persist-credentials: false
+      - name: Synchronize the site without retaining stale files
+        run: node scripts/sync-tools-site.mjs output/tools-release/site output/tools-publishing
+      - name: Commit and push the checked site
+        working-directory: output/tools-publishing
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git config user.name 'tools-pages[bot]'
+          git config user.email 'tools-pages[bot]@users.noreply.github.com'
+          git add --all
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish tools from ${SOURCE_SHA}"
+          auth=$(printf 'x-access-token:%s' "$APP_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" push origin HEAD:refs/heads/gh-pages

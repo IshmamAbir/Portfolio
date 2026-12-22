@@ -1,7 +1,7 @@
 import "vuetify/styles";
 import { createVuetify } from "vuetify";
 import { initialTheme } from "@/includes/preferences";
-import { icons } from "./icons";
+import { icons } from "../../shared/ui/icons.js";
 
 export default createVuetify({
   icons,

@@ -1,22 +1,23 @@
 # Tools design proposal
 
-Date: 2026-12-05.
-Status: PLANNED. No tools app, API, hosting, or portfolio Tools menu implemented.
-This is a product proposal, not active stack evidence or install/deploy authority.
-Confirm the component architecture and required checks before activation.
+Date: 2026-12-05. Directory rollout updated: 2026-12-21.
+Status: DIRECTORY IMPLEMENTED LOCALLY. The independent tools directory and portfolio menu are implemented in source. The JSON Formatter and Case Converter processors, API, hosting, and publication remain unimplemented or unverified.
+
+The directory-first implementation supersedes the initial route/menu rollout below: two Coming soon cards, up to four header shortcuts, and a separate GitHub Pages publishing repository. See [current setup and launch steps](tools-deployment.md). The processor contracts below remain a future proposal.
+Processor/backend sections remain product proposals and do not authorize installation or deployment. The directory's current architecture and checks are recorded in the linked setup guide.
 
 ## Application boundaries
 - Portfolio stays repository root, base /Portfolio/.
 - Separate apps/tools frontend; tools subdomain root base /.
-- Routes: directory /; /json-formatter; /case-converter; unknown-page view.
-- Example tools.example.com is a placeholder. Domain/hosting remain unselected.
+- Current routes: directory / and unknown-page view. /json-formatter and /case-converter are deferred feature routes.
+- Selected target: tools.example-portfolio.com on a separate GitHub Pages repository. Domain access and hosted behavior remain unverified.
 - Own build/deployment per app. Keep portfolio commands/output unchanged.
-- Add workspaces ["apps/*"]; one npm lockfile; private tools package with explicit ESM type.
+- Workspaces ["apps/*"]; one npm lockfile; private tools package with explicit ESM type.
 - Each app declares complete dependencies even when hoisted.
 - Proposed tools paths: src/features/json-formatter/{JsonFormatterView.vue,formatter.js}; src/features/case-converter/{CaseConverterView.vue,converter.js}.
 - Own router/locales/plugins/common controls/tests. Create models/services/stores only for actual use.
 - Lazy views; pure processors. No portfolio-component imports. Shared package only after both apps need it.
-- Proposed root aliases: dev:tools, build:tools, test:tools, lint:tools. Output apps/tools/dist.
+- Current root aliases: dev:tools, build:tools, test:tools, test:tools:browser; lint:check covers both apps. Output apps/tools/dist.
 - Tools tests need explicit command; root tests/*.spec.js does not discover them.
 - Separate dev-server port. Do not run portfolio postbuild for tools.
 - Frontend conventions: JavaScript, Options API, scoped CSS, EN/JA, native fetch when needed, Option Stores only for shared state.
@@ -24,8 +25,8 @@ Confirm the component architecture and required checks before activation.
 ## Navigation
 - Use history router with app-local BASE_URL. Localized document title and h1; destination heading focus.
 - Tools navigation stays within app. Cross-subdomain links use real absolute URLs.
-- Proposed toolsUrl config: empty hides portfolio Tools menu; publish only verified URLs.
-- Desktop dropdown/mobile group: directory + published tools; close menu after choice.
+- toolsUrl config: empty hides portfolio Tools menu; enable only verified URLs.
+- Desktop dropdown/mobile group: at most four catalog entries plus the directory link; planned entries link to card headings. Close menu after choice.
 - Provide Portfolio link from tools.
 - Leaving feature discards editor state. Never put editor content in router history/URL/store/storage.
 - Persist only guarded theme/locale preferences under tools-specific keys.

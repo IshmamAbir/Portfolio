@@ -66,6 +66,21 @@ test("routed navigation preserves profile anchors, defers focus, and restores hi
   assert.deepEqual(calls, []);
   assert.deepEqual(await navigation, { el: target, top: 96, behavior: "smooth" });
   assert.deepEqual(calls, [["tabindex", "-1"], ["focus", { preventScroll: true }]]);
+  calls.length = 0;
+  globalThis.document.readyState = "interactive";
+  let finishLoading;
+  globalThis.window.addEventListener = (event, handler, options) => {
+    assert.equal(event, "load");
+    assert.deepEqual(options, { once: true });
+    finishLoading = handler;
+  };
+  const initialAnchor = scrollBehavior({ hash: "#skills" }, { matched: [] }, null);
+  await new Promise(setImmediate);
+  assert.deepEqual(calls, [], "initial anchor focus waits for native document loading");
+  assert.equal(typeof finishLoading, "function");
+  finishLoading();
+  assert.deepEqual(await initialAnchor, { el: target, top: 96, behavior: "smooth" });
+  delete globalThis.document.readyState;
 
   headerHeight = 160;
   assert.deepEqual(await scrollBehavior({ hash: "#skills" }, {}, null), { el: target, top: 160, behavior: "smooth" });
@@ -78,4 +93,23 @@ test("routed navigation preserves profile anchors, defers focus, and restores hi
   assert.equal(await scrollBehavior({ hash: "#skills" }, {}, savedPosition), savedPosition);
   assert.deepEqual(await scrollBehavior({ hash: "" }, { matched: [] }, null), { top: 0 });
   assert.deepEqual(calls, []);
+  assert.deepEqual(await scrollBehavior({ name: "about", hash: "" }, { matched: [] }, null), { top: 0 });
+  assert.deepEqual(calls, [["tabindex", "-1"], ["focus", { preventScroll: true }]]);
+  for (const [label, destination, previous, saved] of [
+    ["new route", { hash: "" }, { matched: [{}] }, null],
+    ["saved position", { hash: "#skills" }, {}, savedPosition],
+    ["initial home", { name: "home", hash: "" }, { matched: [] }, null],
+  ]) {
+    calls.length = 0;
+    globalThis.document.readyState = "interactive";
+    const staleNavigation = scrollBehavior({ hash: "#skills" }, { matched: [] }, null);
+    await new Promise(setImmediate);
+    assert.deepEqual(calls, []);
+    await scrollBehavior(destination, previous, saved);
+    const latestFocus = [...calls];
+    finishLoading();
+    assert.equal(await staleNavigation, false, `${label} cancels the pending initial anchor`);
+    assert.deepEqual(calls, latestFocus, `${label} keeps its focus after document load`);
+    delete globalThis.document.readyState;
+  }
 });

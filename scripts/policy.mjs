@@ -46,12 +46,17 @@ function filesUnder(directory) {
 
 export function inspectPolicy(root) {
   const errors = [];
-  for (const file of filesUnder(path.join(root, "src")).filter(file => file.endsWith(".vue"))) {
+  const sources = [path.join(root, "src"), path.join(root, "apps/tools/src"), path.join(root, "shared/ui")];
+  for (const file of sources.flatMap(filesUnder).filter(file => file.endsWith(".vue"))) {
     errors.push(...checkVueSource(fs.readFileSync(file, "utf8")).map(error => `${path.relative(root, file)}: ${error}`));
   }
   const en = JSON.parse(fs.readFileSync(path.join(root, "src/locales/en.json"), "utf8"));
   const ja = JSON.parse(fs.readFileSync(path.join(root, "src/locales/ja.json"), "utf8"));
   errors.push(...compareLocales(en, ja));
+  const toolsLocales = path.join(root, "apps/tools/src/locales");
+  if (fs.existsSync(toolsLocales)) {
+    errors.push(...compareLocales(...["en", "ja"].map(locale => JSON.parse(fs.readFileSync(path.join(toolsLocales, locale + ".json"), "utf8")))).map(error => "Tools: " + error));
+  }
   const markdown = [...fs.readdirSync(root).filter(name => name.endsWith(".md")).map(name => path.join(root, name)), ...filesUnder(path.join(root, "docs")).filter(file => file.endsWith(".md"))];
   for (const file of markdown) errors.push(...checkMarkdownLinks(root, path.relative(root, file), fs.readFileSync(file, "utf8")));
   return errors;

@@ -1,0 +1,59 @@
+{
+  "ui": {
+    "tools": "ツール",
+    "skip": "本文へ移動",
+    "language": "言語",
+    "light": "ライトモード",
+    "dark": "ダークモード",
+    "back": "ポートフォリオに戻る",
+    "work": "プロジェクト",
+    "experience": "実務経験",
+    "ai_workbench": "AI",
+    "about": "私について",
+    "blog": "ブログ",
+    "contact": "お問い合わせ",
+    "open_menu": "メニューを開く",
+    "close_menu": "メニューを閉じる",
+    "light_mode": "明るいテーマにする",
+    "dark_mode": "暗いテーマにする",
+    "switch_language": "言語を変える",
+    "skip_content": "本文へ移動",
+    "footer_note": "開発と記事、そして日々の発見。",
+    "view_cv": "履歴書を見る",
+    "back_to_top": "ページの先頭へ",
+    "cv": "履歴書",
+    "open_pdf": "PDFを開く",
+    "pdf_error": "プレビューが表示されない場合は、PDFを直接開いてください。",
+    "close": "閉じる"
+  },
+  "directory": {
+    "eyebrow": "毎日の作業を便利に",
+    "title": "ツールとソフトウェア",
+    "page_title": "ツールとソフトウェア — Ishmam Abir",
+    "intro": "毎日の開発に使える小さなツールを作っています。新しいツールを準備中です。",
+    "open": "ツールを開く"
+  },
+  "status": {
+    "coming-soon": "準備中",
+    "available": "公開中"
+  },
+  "missing": {
+    "title": "ページが見つかりません",
+    "page_title": "ページが見つかりません — Ishmam Abir Tools",
+    "description": "このページはありません。ツール一覧をご覧ください。",
+    "back": "すべてのツールを見る"
+  },
+  "header": {
+    "home": "ホーム",
+    "language": "言語"
+  },
+  "contact": {
+    "email": "メール"
+  },
+  "tools_menu": {
+    "toggle": "ツールのメニューを開く・閉じる",
+    "all": "すべてのツールとソフトウェアを見る",
+    "coming-soon": "準備中",
+    "available": "公開中"
+  }
+}

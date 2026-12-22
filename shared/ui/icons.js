@@ -1,6 +1,6 @@
 import { h } from "vue";
 import { aliases, mdi } from "vuetify/iconsets/mdi-svg";
-import paths from "@/assets/icons/mdi.json";
+import paths from "../../src/assets/icons/mdi.json";
 
 // Keep existing mdi-* names, including localized data, without loading an icon font.
 export const icons = {

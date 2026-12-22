@@ -1,0 +1,59 @@
+{
+  "ui": {
+    "tools": "Tools",
+    "skip": "Skip to content",
+    "language": "Language",
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "back": "Back to portfolio",
+    "work": "Work",
+    "experience": "Experience",
+    "ai_workbench": "AI",
+    "about": "About",
+    "blog": "Blog",
+    "contact": "Contact",
+    "open_menu": "Open navigation",
+    "close_menu": "Close navigation",
+    "light_mode": "Use light theme",
+    "dark_mode": "Use dark theme",
+    "switch_language": "Change language",
+    "skip_content": "Skip to content",
+    "footer_note": "Engineering, writing, and a little curiosity.",
+    "view_cv": "View CV",
+    "back_to_top": "Back to top",
+    "cv": "Curriculum vitae",
+    "open_pdf": "Open PDF",
+    "pdf_error": "If the preview does not load, open the PDF directly.",
+    "close": "Close"
+  },
+  "directory": {
+    "eyebrow": "BUILT FOR EVERYDAY WORK",
+    "title": "Tools & Software",
+    "page_title": "Tools & Software — Ishmam Abir",
+    "intro": "Small utilities for everyday development. More tools are on the way.",
+    "open": "Open tool"
+  },
+  "status": {
+    "coming-soon": "Coming soon",
+    "available": "Available"
+  },
+  "missing": {
+    "title": "Page not found",
+    "page_title": "Page not found — Ishmam Abir Tools",
+    "description": "This page does not exist. Explore the directory to see our tools.",
+    "back": "Show all tools"
+  },
+  "header": {
+    "home": "Home",
+    "language": "Language"
+  },
+  "contact": {
+    "email": "E-mail"
+  },
+  "tools_menu": {
+    "toggle": "Toggle tools shortcuts",
+    "all": "Show all tools & softwares",
+    "coming-soon": "Coming soon",
+    "available": "Available"
+  }
+}

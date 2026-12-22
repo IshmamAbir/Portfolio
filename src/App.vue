@@ -21,7 +21,7 @@ import { savePreference } from "@/includes/preferences";
 
 export default {
   name: "App",
-  components: { AppHeader, AppFooter, PdfViewer: defineAsyncComponent(() => import("@/components/PdfViewer.vue")) },
+  components: { AppHeader, AppFooter, PdfViewer: defineAsyncComponent(() => import("../shared/ui/PdfViewer.vue")) },
   data: () => ({ showCv: false, cvLoaded: false, cvActivator: null }),
   computed: { ...mapState(useUserStore, ["user"]) },
   watch: {

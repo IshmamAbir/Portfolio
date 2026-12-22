@@ -46,11 +46,11 @@ Run the checks below before submitting changes. Keep application behavior, local
 ## CI and deployment
 - Pull requests to main: checks only.
 - Windows tooling, Linux product checks, and Portfolio security checks feed required status Portfolio checks.
-- Security: npm audit, Gitleaks, CodeQL JavaScript/Actions. High/critical and secrets block; moderate warns. PR/main only.
+- Security: npm audit, Gitleaks, CodeQL JavaScript/Actions. High/critical and secrets block; moderate warns. PR/main and manual validation runs.
 - Main push: successful checks permit a separate deployment job.
 - Deployment consumes this run's retained checked archive, verifies SHA-256/source marker, and uploads the extracted site for native Pages deployment.
 - Release archives reject unsafe paths, links and Git metadata. The checked site is deployed without rebuilding or creating Git commits.
-- Only the deployment job receives Pages/OIDC write permissions, through the built-in token and github-pages environment. No custom deployment token/email is needed.
+- Only the portfolio deployment job receives Pages/OIDC write permissions, through the built-in token and github-pages environment. Portfolio deployment needs no custom token. Optional tools publication uses a separate, destination-scoped GitHub App token.
 - Production deployments are serialized without cancelling an active deployment. Superseded PR checks can be cancelled.
 - A local build proves no hosted result. Check public homepage, pasted About URL/refresh, assets, CV, missing-route status, languages/themes, keyboard, and mobile behavior.
 - Reverify repository rulesets and required status checks before release.
@@ -66,5 +66,6 @@ Release Please prepares reviewed version/changelog PRs. Maintainer publishes ann
 Preserve the exact checked archive/checksum for rollback. Never move published tags.
 
 ## Planned work and reference
-- [Tools proposal](docs/tools-design-spec.md): separate frontend; first JSON formatter and case converter. Backend conditional. Nothing provisioned.
+- [Tools directory setup and deployment](docs/tools-deployment.md): independent `apps/tools/` workspace, two Coming soon entries, and portfolio header shortcuts. Source is implemented; external hosting remains unprovisioned/unverified and production header links stay disabled.
+- [Tools proposal](docs/tools-design-spec.md): future JSON formatter and case converter contracts. Backend conditional.
 - [Tools sequence](docs/tools-plan.md).
