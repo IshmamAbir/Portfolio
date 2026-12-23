@@ -48,20 +48,27 @@
       <p id="json-limits" class="formatter-help">{{ $t('json_formatter.limits') }}</p>
       <p class="formatter-help">{{ $t('json_formatter.help') }}</p>
     </div>
+    <ToolToast :notification="toastNotification" />
   </main>
 </template>
 <script>
 import { markRaw } from "vue";
 import { JSON_LIMITS } from "./formatter.js";
 import { readJsonFile } from "./files.js";
+import ToolToast from "../../components/ToolToast.vue";
 
 export default {
   name: "JsonFormatterView",
+  components: { ToolToast },
   data: () => ({ input: "", inputValidity: null, output: "", preview: "", previewTruncated: false, outputBytes: 0, indent: "2", outputMode: null, revision: 0, copyRequest: 0, outputRevision: -1, message: null, isError: false, isReading: false, isProcessing: false, worker: null, active: true, downloads: new Map() }),
   computed: {
     inputBytes() { return this.input.length > JSON_LIMITS.inputBytes ? null : new TextEncoder().encode(this.input).length; },
     hasOutput() { return this.outputRevision === this.revision && this.outputMode !== null; },
     translatedMessage() { return this.$t("json_formatter.messages." + this.message.code, this.message); },
+    toastNotification() {
+      if (!this.message || (!this.isError && !["COPIED", "MINIFIED", "VALID"].includes(this.message.code))) return null;
+      return { key: "json_formatter.messages." + this.message.code, params: this.message, tone: this.isError ? "error" : "success" };
+    },
   },
   mounted() { window.addEventListener("pagehide", this.clearForDeparture); },
   beforeUnmount() {
