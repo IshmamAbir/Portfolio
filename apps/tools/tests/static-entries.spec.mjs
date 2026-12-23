@@ -13,7 +13,7 @@ test("tools static output retains fonts/licenses and uses a distinct 404 shell",
   fs.mkdirSync(path.join(root, "dist"), { recursive: true });
   fs.mkdirSync(path.join(fixture, "public/fonts"), { recursive: true });
   fs.writeFileSync(path.join(fixture, "public/fonts/LICENSE.txt"), "license");
-  const home = '<meta property="og:url" content="https://tools.example-portfolio.com/"><script src="/assets/app.js"></script>';
+  const home = '<title>Directory only</title><meta name="description" content="Directory description"><meta property="og:url" content="https://tools.example-portfolio.com/"><script src="/assets/app.js"></script>';
   fs.writeFileSync(path.join(root, "dist/index.html"), home, "utf8");
   prepareToolsSite(root);
   assert.equal(fs.readFileSync(path.join(root, "dist/index.html"), "utf8"), home);
@@ -21,6 +21,12 @@ test("tools static output retains fonts/licenses and uses a distinct 404 shell",
   assert.equal(fs.readFileSync(path.join(root, "dist/CNAME"), "utf8"), "tools.example-portfolio.com\n");
   assert.ok(fs.existsSync(path.join(root, "dist/.nojekyll")));
   assert.equal(fs.readFileSync(path.join(root, "dist/fonts/LICENSE.txt"), "utf8"), "license");
+  const feature = fs.readFileSync(path.join(root, "dist/json-formatter/index.html"), "utf8");
+  assert.match(feature, /<title>JSON Formatter — Ishmam Abir Tools<\/title>/);
+  assert.match(feature, /name="description" content="Format and validate JSON in your browser\."/);
+  assert.match(feature, /property="og:url" content="https:\/\/tools.example-portfolio.com\/json-formatter\/"/);
+  assert.match(feature, /src="\/assets\/app.js"/);
+  assert.doesNotMatch(feature, /Directory only|Directory description/);
 });
 
 test("tools interface dictionaries retain matching shapes", () => {

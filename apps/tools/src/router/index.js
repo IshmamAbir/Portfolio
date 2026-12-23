@@ -6,6 +6,7 @@ export default createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: "/", name: "directory", component: ToolsDirectoryView },
+    { path: "/json-formatter", name: "json-formatter", component: () => import("../features/json-formatter/JsonFormatterView.vue") },
     { path: "/:pathMatch(.*)*", name: "not-found", component: () => import("../views/NotFoundView.vue") },
   ],
   async scrollBehavior(to, from, savedPosition) {
