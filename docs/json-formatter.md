@@ -157,10 +157,9 @@ and shell/CV behavior. Clipboard failures, delayed operations, CPU throttling,
 page lifecycle events and advanced clocks are controlled test conditions; they
 do not establish real-device or manual assistive-technology results.
 
-The [reference analysis](json-formatter-reference-analysis.md) preserves the
-initial static research and its limits. JSONC/JSON5, repair, schema validation,
-sorting, alternate views, history, sharing, URL imports, accounts and a backend
-remain outside the implemented formatter.
+JSONC/JSON5, repair, schema validation, sorting, alternate views, history,
+sharing, URL imports, accounts and a backend remain outside the implemented
+formatter.
 
 Before claiming verified production availability, record the intended source
 SHA, CI/CodeQL, deployed artifact, hosted redirects/direct refresh/404/assets/
