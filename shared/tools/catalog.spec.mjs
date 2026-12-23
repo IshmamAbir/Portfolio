@@ -6,8 +6,8 @@ test("catalog contains the two planned tools with localized copy and SVGs", () =
   assert.deepEqual(toolCatalog.map(tool => tool.id), ["json-formatter", "case-converter"]);
   assert.equal(toolCatalog[0].description.en, "Format and minify JSON.");
   for (const tool of toolCatalog) {
-    assert.equal(tool.status, "coming-soon");
-    assert.equal(tool.path, null);
+    assert.equal(tool.status, tool.id === "json-formatter" ? "available" : "coming-soon");
+    assert.equal(tool.path, tool.id === "json-formatter" ? "/json-formatter/" : null);
     assert.match(tool.iconPath, /^M/);
     for (const locale of ["en", "ja"]) {
       assert.ok(tool.name[locale]);
@@ -18,8 +18,8 @@ test("catalog contains the two planned tools with localized copy and SVGs", () =
 
 test("shortcuts preserve order, cap at four, and resolve planned versus available URLs", () => {
   const origin = "https://tools.example-portfolio.com";
-  assert.equal(toolHref(toolCatalog[0], origin), origin + "/#json-formatter");
-  assert.equal(toolHref({ ...toolCatalog[0], status: "available", path: "/json-formatter/" }, origin), origin + "/json-formatter/");
+  assert.equal(toolHref(toolCatalog[0], origin), origin + "/json-formatter/");
+  assert.equal(toolHref(toolCatalog[1], origin), origin + "/#case-converter");
   const five = Array.from({ length: 5 }, (_, id) => ({ id }));
   assert.deepEqual(toolShortcuts(five), five.slice(0, 4));
   assert.equal(toolShortcuts().length, 2);

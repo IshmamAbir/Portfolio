@@ -78,8 +78,8 @@ test("shared shell parity and cross-site navigation (mocked portfolio APIs)", as
   nav = await navigation(page);
   await nav.getByRole("button", { name: labels.tools_menu.toggle }).press("ArrowDown");
   await nav.locator(".tools-shortcuts a").first().click();
-  await expect(page).toHaveURL(toolsOrigin + "/#json-formatter");
-  await expect(page.locator("#json-formatter")).toBeFocused();
+  await expect(page).toHaveURL(toolsOrigin + "/json-formatter/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await page.goto(toolsOrigin + "/missing-shell?keep=1");
   await page.locator(".footer-links").getByRole("link", { name: labels.ui.back_to_top }).click();
   await expect(page).toHaveURL(toolsOrigin + "/missing-shell?keep=1#main-content");
