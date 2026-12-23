@@ -66,6 +66,7 @@ Release Please prepares reviewed version/changelog PRs. Maintainer publishes ann
 Preserve the exact checked archive/checksum for rollback. Never move published tags.
 
 ## Planned work and reference
-- [Tools directory setup and deployment](docs/tools-deployment.md): independent `apps/tools/` workspace, two Coming soon entries, and portfolio header shortcuts. Source is implemented; external hosting remains unprovisioned/unverified and production header links stay disabled.
-- [Tools proposal](docs/tools-design-spec.md): future JSON formatter and case converter contracts. Backend conditional.
+- [Tools setup and deployment](docs/tools-deployment.md): separate `apps/tools/` workspace, JSON Formatter, shared shell, historical verification and hosted acceptance. Production portfolio header links remain disabled; hosted behavior needs separate verification.
+- [JSON Formatter](docs/json-formatter.md): current behavior, fidelity/limits, worker and preview, local files, shared toast, maintenance and tests.
+- [Tools design](docs/tools-design-spec.md): implemented JSON contract and proposed Case Converter/backend contracts.
 - [Tools sequence](docs/tools-plan.md).

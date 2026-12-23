@@ -1,22 +1,22 @@
 # Tools design proposal
 
 Date: 2026-12-05. Directory rollout updated: 2026-12-21.
-Status: DIRECTORY IMPLEMENTED LOCALLY. The independent tools directory and portfolio menu are implemented in source. The JSON Formatter and Case Converter processors, API, hosting, and publication remain unimplemented or unverified.
+Status: DIRECTORY AND JSON FORMATTER IMPLEMENTED LOCALLY. The separate tools app includes the directory and JSON Formatter. Case Converter and the API remain deferred; hosted availability is not verified.
 
-The directory-first implementation supersedes the initial route/menu rollout below: two Coming soon cards, up to four header shortcuts, and a separate GitHub Pages publishing repository. See [current setup and launch steps](tools-deployment.md). The processor contracts below remain a future proposal.
-Processor/backend sections remain product proposals and do not authorize installation or deployment. The directory's current architecture and checks are recorded in the linked setup guide.
+The current shared catalog marks JSON Formatter Available and Case Converter Coming soon. These source flags do not establish hosted verification. See [current setup and launch steps](tools-deployment.md). The [JSON Formatter guide](json-formatter.md) owns the implemented JSON contract; Case Converter remains a proposal.
+Case Converter/backend sections remain product proposals and do not authorize installation or deployment. Current architecture and checks are recorded in the linked setup guide.
 
 ## Application boundaries
 - Portfolio stays repository root, base /Portfolio/.
 - Separate apps/tools frontend; tools subdomain root base /.
-- Current routes: directory / and unknown-page view. /json-formatter and /case-converter are deferred feature routes.
+- Current routes: directory /, /json-formatter (including its trailing-slash form), and unknown-page view. /case-converter remains deferred.
 - Selected target: tools.example-portfolio.com on a separate GitHub Pages repository. Domain access and hosted behavior remain unverified.
 - Own build/deployment per app. Keep portfolio commands/output unchanged.
 - Workspaces ["apps/*"]; one npm lockfile; private tools package with explicit ESM type.
 - Each app declares complete dependencies even when hoisted.
-- Proposed tools paths: src/features/json-formatter/{JsonFormatterView.vue,formatter.js}; src/features/case-converter/{CaseConverterView.vue,converter.js}.
+- JSON feature: src/features/json-formatter/{JsonFormatterView.vue,formatter.js,formatter.worker.js,files.js}. Proposed Case Converter: src/features/case-converter/{CaseConverterView.vue,converter.js}.
 - Own router/locales/plugins/common controls/tests. Create models/services/stores only for actual use.
-- Lazy views; pure processors. No portfolio-component imports. Shared package only after both apps need it.
+- Pure processors. The formatter route is directly imported; the missing-page view is lazy-loaded. No portfolio-component imports. Shared package only after both apps need it.
 - Current root aliases: dev:tools, build:tools, test:tools, test:tools:browser; lint:check covers both apps. Output apps/tools/dist.
 - Tools tests need explicit command; root tests/*.spec.js does not discover them.
 - Separate dev-server port. Do not run portfolio postbuild for tools.
@@ -43,13 +43,16 @@ Processor/backend sections remain product proposals and do not authorize install
 - Side-by-side when space permits; stack at 360 px; no page overflow.
 - Visible keyboard focus; labeled/status controls; at least 44 px action targets.
 - Announce short messages, not complete output. Editors may scroll internally.
-- Proposed limits: 1 MiB UTF-8 input; 4 MiB output; JSON depth 128 containers.
+- Implemented JSON limits: 1 MiB UTF-8 input; 4 MiB output; depth 128 containers. Other tools need their own resource contract.
 - One configuration owns limits. Reject; do not truncate.
+- JSON processing limits apply to the complete result. Its display preview is separately bounded and clearly labeled; Copy/Download retain the complete result.
 - Enforce depth/output while scanning. Measure desktop/mobile before increasing limits.
 - Limits are design choices, not measured performance claims.
 
 ## JSON contract
-Pure formatJson(text, {mode}); Format two spaces; Minify; Copy; Clear.
+Pure formatJson(text, {mode, indent}) and validateJson(text). Format defaults to two spaces, with four-space and tab options. Explicit Minify, Validate, Copy, Clear, Sample, strict UTF-8 local import, and exact-result download are implemented. The [JSON Formatter guide](json-formatter.md) describes the complete current contract, files and checks; [deployment records](tools-deployment.md#json-formatter-local-implementation-2026-12-23) retain implementation history.
+Large results show at most 1,000 lines or 16,384 UTF-16 code units without splitting surrogate pairs. A localized notice explains that Copy/Download include the complete output, and the byte count describes that complete result. A native module worker processes explicit actions; Clear/edit/options/Sample/file selection/departure cancel active work. Loading a file visibly disables processing until it settles or the user replaces/cancels it. Worker failures preserve input and allow retry. No payload leaves the browser.
+The shared ToolToast component shows Copy/Minify/validation success and errors at the top right for three seconds, replacing/restarting on a new result. Persistent inline feedback remains accessible. Each tool owns notification invalidation; presentation and timing are shared.
 Accept one complete strict JSON value, including scalars. Blank: localized enter-input message.
 Reject comments, trailing commas, multiple roots, invalid syntax.
 Use native JSON.parse for validation only; discard parsed value.

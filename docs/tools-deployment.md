@@ -1,6 +1,8 @@
 # Tools directory: build and deployment
 
-The directory source lives in `apps/tools/`; its base is `/`. The portfolio remains at `/Portfolio/`. The initial JSON Formatter and Case Converter entries are **Coming soon**; neither processor is implemented.
+The tools source lives in `apps/tools/`; its base is `/`. The portfolio remains at `/Portfolio/`. JSON Formatter is implemented at `/json-formatter/`, with a directly imported route and static entry. The current shared catalog marks it **Available**; Case Converter remains **Coming soon**. These are source settings, not proof of hosted availability. See the [JSON Formatter guide](json-formatter.md) for its current contract, files, shared toast and checks.
+
+Dated verification sections below preserve the state and measurements from each recorded run. Their earlier catalog/routing/staging descriptions are historical; use the current source summary above and verify hosted state separately.
 
 ## Local commands
 
@@ -17,9 +19,9 @@ npm run lint:check
 
 The tools development server uses port 5174 and preview/browser checks use 4174. `TOOLS_TEST_PORT` and `PORTFOLIO_TEST_PORT` can select unused ports for local browser checks. Do not reuse or stop an unrelated preview server.
 
-The shared catalog is `shared/tools/catalog.mjs`. Both sites use it; the header selects at most four shortcuts in catalog order. Planned entries link to directory headings. Only change an entry to `available` and provide its root-relative `path` after that feature exists and its hosted URL is verified.
+The shared catalog is `shared/tools/catalog.mjs`. Both sites use it; the header selects at most four shortcuts in catalog order. Planned entries link to directory headings. JSON Formatter currently has `status: 'available'`, `path: '/json-formatter/'`; Case Converter has `status: 'coming-soon'`, `path: null`. Record hosted acceptance separately; the available flag does not supply that evidence. Future availability changes should follow hosted verification.
 
-Tools preferences use guarded `tools-locale` and `tools-theme` keys. They are independent of portfolio preferences. The initial directory uses the proposed `noindex, follow` default while both entries are Coming soon; reconsider indexing explicitly when useful working tools launch.
+Tools preferences use guarded `tools-locale` and `tools-theme` keys. They are independent of portfolio preferences. The initial directory's `noindex, follow` policy remains a separate launch decision; catalog availability does not authorize changing indexing.
 
 ## Shared shell maintenance and local verification
 
@@ -75,6 +77,7 @@ Main pushes publish tools only when relevant paths change and every required gat
 
 - Record the source SHA, source Actions run, retained artifact, destination commit, destination Pages run, and target URL.
 - Verify HTTPS homepage, icons/fonts, both languages/themes, keyboard access, deep-link headings, and Back to portfolio.
+- Verify `/json-formatter` redirects correctly, `/json-formatter/` returns HTTP success, direct refresh works, and its assets, localized metadata, local files, clipboard, and shared CV fallback work. Record maximum-size performance acceptance separately. Local preview does not establish these hosted results.
 - Request a genuinely missing URL: require HTTP 404 and the localized missing-page UI. Vite preview's fallback does not prove hosted HTTP status.
 - After hosted checks pass, set production `siteInfo.toolsUrl` to `https://tools.example-portfolio.com` through the normal reviewed portfolio change/deployment process. Verify the header on the hosted portfolio.
 - Retain the previous working tools artifact. Roll back by verifying and republishing those bytes as a new destination commit, retaining the original source marker. Do not move tags or force-push publishing history.
@@ -113,3 +116,61 @@ Implementation is on `feat/tools-directory`, with no staging, commits, release, 
 - The existing staged patch was hash-compared against the initial snapshot and remained unchanged. No dependency or version edit was required for alignment.
 
 GitHub CI, security scanner execution, DNS, certificates, provisioning, and hosted deployment remain **NOT VERIFIED**. Browser-native PDF rendering is outside DOM assertions; the visible fallback link and real local PDF response are checked.
+
+## JSON Formatter local implementation: 2026-12-23
+
+The user authorized the referenced design and plan for implementation. The feature extends the existing tools application: one lazy Options API view, a pure token-preserving processor, a strict UTF-8 file helper, matching EN/JA labels, and a static `/json-formatter/index.html`. It reuses the shell and preferences. No package, manifest version, portfolio base, production URL, catalog availability, or publishing setting changed. The reference analysis remains historical static evidence; no new competitor browser comparison is claimed.
+
+| Local check | Result |
+| --- | --- |
+| Root Node tests / tools Node tests | 56 / 4 passed |
+| Read-only lint, doctor/browser readiness, release consistency | Passed |
+| Portfolio and tools production builds | Passed |
+| Tools Chromium matrix, including formatter and shell | 122 passed |
+| Portfolio Chromium regressions | 72 passed; 16 configured-only cases skipped |
+| Separate configured cross-site fixtures | 18 passed |
+| Final formatter screenshot checks | 10 passed; desktop/mobile and both themes inspected |
+| npm audit; Gitleaks working/index/history | Passed without findings; CodeQL requires CI |
+| Separate code and security reviews | Findings fixed and targeted verification passed |
+
+The formatter tests cover syntax and literal fidelity, exact inclusive limits, explicit actions and invalidation, exact-byte downloads, strict UTF-8/BOM handling, local files, metadata, preferences, keyboard focus, overflow, privacy, safe text rendering, and route-state reset. Delayed/rejected file and clipboard operations and persisted `pagehide` are controlled mocks. Copy uses its own request sequence so it cannot cancel an import; `pagehide` clears native values as well as component state. Oversized editor text receives a bounded byte-counter check. Native picker cancellation, manual assistive technology, and actual back-forward-cache restoration remain **NOT VERIFIED**; full-document departure/Back and controlled persisted-page lifecycle checks passed.
+
+Performance evidence: Windows, Intel Core Ultra 7 265H, Node 22.23.2, Chromium 160.0.8195.19. Each fixture ran once and three repeats at 1440px and 360px; the latter is viewport emulation on the same desktop CPU, without throttling. Fixtures were 19-byte JSON, 100 KiB and 1 MiB strings, a 1,048,575-byte wide array, depth 128, and an 18,255-byte input rejected by the output cap. Across these runs, the 1 MiB string handler took up to 22 ms; the wide-array handler took up to 299 ms and rendering delayed the next animation frame by up to 3.12 seconds. These timings are observations, not a supported-device performance guarantee. A worker alone would not resolve native textarea rendering cost.
+
+The user chose to retain the 1 MiB local limit and require a performance decision before hosted launch. Do not advertise maximum-size performance or mark the catalog entry available yet. Hosted redirects/statuses/refresh/assets/CV, CI/CodeQL, production publishing, and the performance acceptance budget remain separate launch gates.
+
+Logs, synthetic performance fixtures/results, reviews, screenshots, and task notes are retained under ignored `output/json-formatter/`, `output/json-formatter-*.log`, and `output/playwright/`. On this Windows runner, preview teardown waited after tests finished; only PIDs printed by task-owned preview runs were stopped, and the final runner summaries/exit statuses were collected. The working diff remains unstaged and uncommitted.
+
+## JSON Formatter responsiveness amendment: 2026-12-23
+
+The user approved the audit improvements described in the [current formatter guide](json-formatter.md). The processor now returns complete output plus a preview bounded to 1,000 lines or 16,384 UTF-16 code units. It never splits a literal surrogate pair. A localized preview notice and associated editor description distinguish partial display from complete data; the result byte count, Copy, and Download use the complete result. Clipboard failure on a preview directs visitors to the full download. Empty emission chunks are skipped and the view reuses the processor's byte count.
+
+File loading announces its state and disables Format/Minify/Validate. Clear, edits, indentation, Sample, replacement files and departure invalidate old reads; older reads cannot clear a newer loading state. Failed reads retain prior valid input/results. A lazy feature-local module worker handles processing; active work is terminated on replacement/clear/departure, request IDs reject stale results, and worker startup/runtime/message failures preserve input with localized retry guidance. No new package, backend, storage, URL payload, or network processing is introduced.
+
+The preview-only wide-array handler still reached 749 ms at 360px/4x CPU, so the conditional worker was needed. On the same Core Ultra 7 265H / Windows / Chromium 160.0.8195.19 runner, three worker samples of the 1,048,575-byte / 524,287-value array (four-space output 3,670,011 bytes) measured:
+
+| Profile | Maximum click handler | Maximum zero-delay timer | Maximum result completion | Maximum settled preview |
+| --- | ---: | ---: | ---: | ---: |
+| 1440px, normal CPU | 2.9 ms | 4.8 ms | 188 ms | 235 ms |
+| 360px, 4x CPU throttling | 12.2 ms | 24.2 ms | 241 ms | 731 ms |
+
+The visible result was 1,000 lines / 6,994 code units while exports retained all 524,289 lines. Measurements separate initial feedback, worker completion, and two animation-frame callbacks after completion; they are local diagnostic observations, not physical paint measurements or a real-device guarantee. CDP CPU throttling and desktop workers do not model a phone's complete CPU/GPU/memory behavior. The earlier audit's 17.3-second throttled full-result case remains historical evidence; no full-result rendering occurs now. The 1 MiB cap remains as requested. Performance approval for hosted launch is still separate.
+
+Fresh checks and independent review results for this amendment are recorded under ignored `output/json-formatter-improvements/` and `output/playwright/formatter-improvements/`. Controlled worker/file/clipboard failures and cancellation are labeled mocked; native worker loading, failure/retry, output preview and full export are also exercised locally. Hosted worker assets/CSP/redirects and CI/CodeQL remain **NOT VERIFIED** until the corresponding hosted/CI runs.
+
+The final responsiveness rerun recorded 57 root Node tests, 4 tools Node tests, 190 regular tools browser checks plus 2 focused touch/normal-motion shell checks, and 72 portfolio browser passes with 16 configured-only skips. Read-only lint, both builds, separate code/security review and the security retry passed. Three final samples per profile measured a maximum main-thread handler of 4.7 ms at 1440px and 13.5 ms at 360px/4x CPU; maximum settled-preview times were 350.5 ms and 864.7 ms. The same 1,048,575-byte wide array and 3,670,011-byte output were used. These later observations supplement the earlier phase measurements above; desktop throttling is not a real-device guarantee. The first aggregate check stopped on an incomplete Gitleaks report; the retry passed without policy changes. CodeQL remained CI-only.
+
+## Shared toast implementation: 2026-12-23
+
+The formatter uses the shared `apps/tools/src/components/ToolToast.vue` for Copy/Minify/validation success and errors. It appears at the top right, closes after three seconds, and replaces/restarts on each notification, including identical repeated results. Reset/edit/options/Sample/departure remove stale notifications. Existing inline status/alert regions and validity borders remain; the duplicate visual toast is hidden from assistive technology. The [formatter guide](json-formatter.md#feedback-and-reusable-toast) documents reuse.
+
+| Local check | Recorded result |
+| --- | --- |
+| Root / tools Node suites | 57 / 4 passed |
+| Tools browser matrix | 222 passed, including 30 toast cases across 10 regular profiles and existing touch/normal-motion checks |
+| Portfolio browser regressions | 72 passed; 16 configured-only skips |
+| Read-only lint, doctor/release consistency, both builds and whitespace | Passed |
+| Independent code/basic-security review | Passed; active-toast browser Back checked twice |
+| npm audit and Gitleaks working/index/history | Passed on retry, no findings or waivers; initial scanner incompleteness retained in the local record |
+
+EN/JA, both themes, 360/1440px and 768/1024px were exercised. Clipboard responses/delays and clock advancement were controlled mocks; worker processing and the local production UI were real. Representative mobile/desktop screenshots were inspected. Evidence is retained under ignored `output/tools-toast/` and `output/playwright/tools-toast/`. These are historical local results; this documentation update does not rerun or certify them for later changes. Hosted deployment, CI/CodeQL, real-device performance and manual screen-reader output remain **NOT VERIFIED**.
