@@ -1,22 +1,21 @@
 # Tools design proposal
 
 Date: 2026-12-05. Directory rollout updated: 2026-12-21.
-Status: DIRECTORY AND JSON FORMATTER IMPLEMENTED LOCALLY. The separate tools app includes the directory and JSON Formatter. Case Converter and the API remain deferred; hosted availability is not verified.
+Status: DIRECTORY, JSON FORMATTER AND CASE CONVERTER IMPLEMENTED LOCALLY. The API remains deferred; hosted availability is not verified.
 
-The current shared catalog marks JSON Formatter Available and Case Converter Coming soon. These source flags do not establish hosted verification. See [current setup and launch steps](tools-deployment.md). The [JSON Formatter guide](json-formatter.md) owns the implemented JSON contract; Case Converter remains a proposal.
-Case Converter/backend sections remain product proposals and do not authorize installation or deployment. Current architecture and checks are recorded in the linked setup guide.
+The shared catalog exposes locally accepted tools as Available. These source flags do not establish hosted verification. See [current setup and launch steps](tools-deployment.md). The [JSON Formatter guide](json-formatter.md) and [Case Converter contract below](#case-conversion-contract) describe the implemented features. The user's 2026-12-23 implementation request approved the Case Converter proposal. Backend sections remain proposals; no deployment is authorized.
 
 ## Application boundaries
 - Portfolio stays repository root, base /Portfolio/.
 - Separate apps/tools frontend; tools subdomain root base /.
-- Current routes: directory /, /json-formatter (including its trailing-slash form), and unknown-page view. /case-converter remains deferred.
+- Current routes: directory /, /json-formatter, /case-converter (both slash forms), and unknown-page view. Both features have generated direct static entries.
 - Selected target: tools.example-portfolio.com on a separate GitHub Pages repository. Domain access and hosted behavior remain unverified.
 - Own build/deployment per app. Keep portfolio commands/output unchanged.
 - Workspaces ["apps/*"]; one npm lockfile; private tools package with explicit ESM type.
 - Each app declares complete dependencies even when hoisted.
-- JSON feature: src/features/json-formatter/{JsonFormatterView.vue,formatter.js,formatter.worker.js,files.js}. Proposed Case Converter: src/features/case-converter/{CaseConverterView.vue,converter.js}.
+- JSON feature: src/features/json-formatter/{JsonFormatterView.vue,formatter.js,formatter.worker.js,files.js}. Case feature: src/features/case-converter/{CaseConverterView.vue,converter.js,converter.worker.js}.
 - Own router/locales/plugins/common controls/tests. Create models/services/stores only for actual use.
-- Pure processors. The formatter route is directly imported; the missing-page view is lazy-loaded. No portfolio-component imports. Shared package only after both apps need it.
+- Pure processors in feature-local workers. The formatter route is directly imported; Case Converter and missing-page views are lazy-loaded. No portfolio-component imports.
 - Current root aliases: dev:tools, build:tools, test:tools, test:tools:browser; lint:check covers both apps. Output apps/tools/dist.
 - Tools tests need explicit command; root tests/*.spec.js does not discover them.
 - Separate dev-server port. Do not run portfolio postbuild for tools.
@@ -80,31 +79,16 @@ Format/Minify results must be idempotent.
 [JSON.parse precision](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse#the_reviver_parameter).
 
 ## Case conversion contract
-Pure convertCase(text, style), styles camel/pascal. Explicit Convert; separate outputs/Copy.
-- Separators: outside Unicode Letter/Mark/Number, including emoji/format characters.
-- Preserve combining marks; no transliteration/normalization.
-- Split lowercase/digit -> uppercase.
-- Split acronym before final capital that starts a lowercase word.
-- Keep digit runs attached. Native locale-independent lowercase.
-- Capitalize first Unicode code point of later camel words/all Pascal words; preserve remainder.
-- Keep leading digits and uncased scripts. No uncased-language word segmentation.
-- Output is not a programming-language identifier guarantee.
-- Blank/separator-only: empty, Copy disabled. Unknown style: processing error.
-- Apply shared input/output bounds.
+This contract supersedes the earlier camel/Pascal-only proposal. Pure `convertCase(text, style, options)` supports 16 styles in three visible groups: Writing (5), Fun (4), Developer (7). One selected mode, an optional per-line setting and explicit Convert produce one read-only result while retaining source text.
 
-| Input | camel | Pascal |
-|---|---|---|
-| hello world | helloWorld | HelloWorld |
-| hello_world-test | helloWorldTest | HelloWorldTest |
-| hello💡world | helloWorld | HelloWorld |
-| XMLHttpRequest | xmlHttpRequest | XmlHttpRequest |
-| HTTP2Server | http2Server | Http2Server |
-| 123 hello | 123Hello | 123Hello |
-| École CLIENT | écoleClient | ÉcoleClient |
-| 日本語 テスト | 日本語テスト | 日本語テスト |
-| Empty / ---___ | Empty | Empty |
+- Input: 1 MiB UTF-8 before line-ending normalization. Result: 2 MiB UTF-8, including casing expansions. Reject excess without partial output.
+- Preview: at most 1,000 LF lines or 16,384 UTF-16 units without splitting a surrogate pair. Copy/Download use the complete result. Download is exact UTF-8 `case-converted.txt`, without a BOM or added newline.
+- Unicode-aware naming/acronym boundaries preserve marks, digits and uncased scripts; no normalization, translation or identifier-validity promise. Writing/Fun preserve spacing and punctuation, except CRLF/CR become LF. Reject unpaired surrogates.
+- Basic English Title Case uses the documented minor-word list, without named style-guide compliance. Random is decorative; locale/theme changes preserve the current result.
+- A lazy module worker processes each click. Edits/options/Sample/Clear/departure terminate work, invalidate output and reject late worker/clipboard feedback. Composition blocks conversion. Text stays in component memory, outside storage, URLs, history payloads and network requests.
+- No file import, history, editorial presets, preservation lists, embed builder or backend in this release.
 
-Test combining marks, repeated separators, existing casing, whitespace, digit/acronym boundaries.
+Processor checks: `node --test tests/case-converter.spec.js`. UI checks: `npm run build:tools`, then `npm run test:tools:browser -- case-converter.e2e.js`. Maintenance requires mode registry/rules, both locales, processor fixtures and browser selection checks to change together. Limit/preview changes require exact-boundary and complete-export checks.
 
 ## Conditional backend
 Previous proposal: one services/tools-api Go module; cmd/api, internal/httpapi, tool packages.

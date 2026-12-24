@@ -12,8 +12,8 @@ export const toolCatalog = Object.freeze([
   {
     id: "case-converter",
     name: { en: "Case Converter", ja: "\u6587\u5b57\u5909\u63db\u30c4\u30fc\u30eb" },
-    description: { en: "Convert text to camelCase or PascalCase.", ja: "\u6587\u5b57\u3092camelCase\u3084PascalCase\u306b\u5909\u63db\u3057\u307e\u3059\u3002" },
-    iconPath: text, status: "coming-soon", path: null,
+    description: { en: "Change text case for writing, fun, and code.", ja: "文章、遊び、コードに使う文字を変換します。" },
+    iconPath: text, status: "available", path: "/case-converter/",
   },
 ].map(tool => Object.freeze({ ...tool, name: Object.freeze(tool.name), description: Object.freeze(tool.description) })));
 

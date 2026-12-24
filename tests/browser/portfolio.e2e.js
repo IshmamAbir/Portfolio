@@ -79,6 +79,18 @@ test("tools navigation supports hover, disclosure, keyboard and destination anch
   await shortcut.click();
   await expect(page).toHaveURL(toolsOrigin + "/json-formatter/");
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  // The second shared shortcut must also reach its implemented feature.
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(portfolioOrigin.replaceAll(".", "\\.") + "/Portfolio/"));
+  const caseGroup = page.locator(mobile ? ".mobile-links .tools-navigation" : ".desktop-nav .tools-navigation");
+  if (mobile) await page.locator("#navigation-trigger").click();
+  await caseGroup.getByRole("button", { name: labels.tools_menu.toggle, exact: true }).click();
+  const caseShortcut = page.locator(".tools-shortcuts:visible a").nth(1);
+  await expect(caseShortcut).toHaveAttribute("href", toolsOrigin + "/case-converter/");
+  await caseShortcut.click();
+  await expect(page).toHaveURL(toolsOrigin + "/case-converter/");
+  await expect(page.locator("#case-input")).toBeVisible();
+  await expect(page.locator(".tools-shortcuts:visible")).toHaveCount(0);
 });
 
 test.afterEach(async ({ page }) => {
