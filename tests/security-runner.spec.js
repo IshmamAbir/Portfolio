@@ -120,6 +120,10 @@ test("CodeQL analysis can recreate its report directory without deleting source-
   fs.mkdirSync(reports);
   fs.writeFileSync(path.join(reports, "actions.sarif"), "{}\n", "utf8");
   assert.equal(fs.existsSync(path.join(directory, "run.json")), true);
+  // Keep this fixture fresh regardless of filesystem timestamp precision.
+  const { startedAt } = JSON.parse(fs.readFileSync(path.join(directory, "run.json"), "utf8"));
+  const reportTime = new Date(startedAt + 1000);
+  fs.utimesSync(path.join(reports, "actions.sarif"), reportTime, reportTime);
   // Reaching SARIF validation proves both the independent metadata and report
   // were read. An incomplete report must still fail closed.
   assert.throws(() => gradeCodeqlDirectory(root, directory, "actions"), /Missing CodeQL language\/report/);

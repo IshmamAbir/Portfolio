@@ -161,6 +161,7 @@ test("formatter mocked file and clipboard completions cannot replace newer state
   await expect(input).toHaveValue("true");
   await input.fill("{}");
   await action("format").click();
+  await expect(output).toHaveValue("{}");
   await load();
   await page.evaluate(() => window.pendingReads.shift().reject(new Error("mock read failure")));
   await expect(page.getByRole("alert")).toHaveText(m.messages.FILE_READ_FAILED);
