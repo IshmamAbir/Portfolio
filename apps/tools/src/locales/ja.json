@@ -54,6 +54,42 @@
       "VALID": "正しいJSONです。", "FORMATTED": "JSONを整形しました。", "MINIFIED": "JSONの空白を減らしました。", "COPIED": "結果をコピーしました。", "FILE_LOADED": "ファイルを開きました。次の操作を選んでください。"
     }
   },
+  "case_converter": {
+    "title": "文字変換ツール",
+    "page_title": "文字変換ツール — Ishmam Abir Tools",
+    "description": "文章、遊び、コードに使う文字をブラウザーで変換します。",
+    "back": "ツール一覧に戻る",
+    "privacy": "入力した文字はこのページだけで使います。送信や保存はしません。ページを離れるか、再読み込みすると消えます。",
+    "choose_mode": "変換方法",
+    "groups": { "writing": "文章", "fun": "遊び", "developer": "開発" },
+    "modes": {
+      "upper": "すべて大文字", "lower": "すべて小文字", "sentence": "文の最初を大文字", "capitalized": "各単語の最初を大文字", "title": "英語のタイトル形式",
+      "alternating": "小文字と大文字を交互に", "inverse": "大文字と小文字を逆に", "random": "ランダムに変換", "smallcaps": "小さい大文字",
+      "camel": "camelCase", "pascal": "PascalCase", "snake": "snake_case", "constant": "CONSTANT_CASE", "kebab": "kebab-case", "train": "Train-Case", "dot": "dot.case"
+    },
+    "sample_confirm": "入力した文字が入力例に置き換わります。続けますか？",
+    "per_line": "1行ずつ変換する",
+    "per_line_help": "リストや表の各行に使えます。空の行を残します。交互の変換は各行で最初から始めます。",
+    "sample": "入力例", "clear": "クリア", "convert": "変換", "input": "元の文字", "result": "結果", "copy": "結果をコピー", "download": "ダウンロード",
+    "bytes": "{count} バイト", "over_limit": "入力の上限1 MiBを超えています",
+    "preview_notice": "結果が長いため、一部だけ表示しています。コピーとダウンロードでは結果をすべて使えます。",
+    "limits": "上限：UTF-8の入力1 MiB・結果2 MiB。表示は1,000行またはUTF-16で16,384文字までです。",
+    "help_title": "変換の例とルール",
+    "help": {
+      "examples": "hello_world-test → helloWorldTest（camelCase）。XMLHttpRequest → xml_http_request（snake_case）。a walk with the dog → A Walk with the Dog（英語のタイトル形式）。",
+      "writing": "文章の変換では空白や記号を残します。文の最初は記号と空白で判断します。短い名前や人の名前などは確認してください。タイトル形式は英語の基本ルールです。a, an, and, as, at, but, by, for, from, in, nor, of, on, or, per, the, to, via, vs, withは、各行の最初と最後以外では小文字にします。特定の出版ルールには対応していません。名前や略語が変わることがあります。",
+      "developer": "開発用の形式では記号や大文字の位置で単語を分けます。数字と日本語は残し、絵文字と記号で単語を分けます。翻訳やUnicodeの正規化はしません。結果がコードの名前として使えるかは確認してください。",
+      "fun": "交互の変換は小文字から始まり、大文字と小文字がある文字だけを数えます。ランダムな変換では同じ結果になることもあります。画面の言語やテーマを変えても変換ルールは変わりません。改行はLFにします。",
+      "smallcaps": "小さい大文字では英字をUnicodeの文字に置き換えます。q、s、xは普通の小文字です。表示、検索、読み上げが変わることがあります。"
+    },
+    "messages": {
+      "PROCESSING": "変換しています…", "CONVERTED": "文字を変換しました。", "NO_TEXT": "変換できる文字がありません。別の方法か入力を試してください。", "COPIED": "結果をコピーしました。",
+      "INVALID_INPUT": "変換する文字を入力してください。", "INVALID_OPTIONS": "変換方法と設定を確認してください。", "INVALID_UNICODE": "正しくないUnicodeの文字があります。元の文字を確認してください。",
+      "INPUT_TOO_LARGE": "入力が上限の1 MiBを超えています。", "OUTPUT_TOO_LARGE": "結果が上限の2 MiBを超えています。入力を短くするか、別の方法を試してください。",
+      "PROCESSING_FAILED": "文字を変換できませんでした。もう一度試すか、入力を短くしてください。",
+      "COPY_FAILED": "コピーできませんでした。結果を選んでコピーしてください。", "COPY_FAILED_PREVIEW": "コピーできませんでした。表示は結果の一部です。結果をすべて使うにはダウンロードしてください。"
+    }
+  },
   "directory": {
     "eyebrow": "毎日の作業を便利に",
     "title": "ツールとソフトウェア",

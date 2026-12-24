@@ -1,6 +1,6 @@
 # Tools directory: build and deployment
 
-The tools source lives in `apps/tools/`; its base is `/`. The portfolio remains at `/Portfolio/`. JSON Formatter is implemented at `/json-formatter/`, with a directly imported route and static entry. The current shared catalog marks it **Available**; Case Converter remains **Coming soon**. These are source settings, not proof of hosted availability. See the [JSON Formatter guide](json-formatter.md) for its current contract, files, shared toast and checks.
+The tools source lives in `apps/tools/`; its base is `/`. The portfolio remains at `/Portfolio/`. JSON Formatter is implemented at `/json-formatter/`; Case Converter is implemented at `/case-converter/` with a lazy view and module worker. Both have static direct entries and are marked **Available** after local acceptance. These source settings do not prove hosted availability. See the [JSON Formatter guide](json-formatter.md) and [Case Converter contract](tools-design-spec.md#case-conversion-contract) for their contracts and checks.
 
 Dated verification sections below preserve the state and measurements from each recorded run. Their earlier catalog/routing/staging descriptions are historical; use the current source summary above and verify hosted state separately.
 
@@ -19,7 +19,7 @@ npm run lint:check
 
 The tools development server uses port 5174 and preview/browser checks use 4174. `TOOLS_TEST_PORT` and `PORTFOLIO_TEST_PORT` can select unused ports for local browser checks. Do not reuse or stop an unrelated preview server.
 
-The shared catalog is `shared/tools/catalog.mjs`. Both sites use it; the header selects at most four shortcuts in catalog order. Planned entries link to directory headings. JSON Formatter currently has `status: 'available'`, `path: '/json-formatter/'`; Case Converter has `status: 'coming-soon'`, `path: null`. Record hosted acceptance separately; the available flag does not supply that evidence. Future availability changes should follow hosted verification.
+The shared catalog is `shared/tools/catalog.mjs`. Both sites use it; the header selects at most four shortcuts in catalog order. Planned entries link to directory headings. JSON Formatter and Case Converter have `status: 'available'`, at `/json-formatter/` and `/case-converter/`, after local implementation acceptance. Available means navigable app capability; record hosted acceptance separately. Production `toolsUrl` activation still requires hosted verification.
 
 Tools preferences use guarded `tools-locale` and `tools-theme` keys. They are independent of portfolio preferences. The initial directory's `noindex, follow` policy remains a separate launch decision; catalog availability does not authorize changing indexing.
 
@@ -78,6 +78,7 @@ Main pushes publish tools only when relevant paths change and every required gat
 - Record the source SHA, source Actions run, retained artifact, destination commit, destination Pages run, and target URL.
 - Verify HTTPS homepage, icons/fonts, both languages/themes, keyboard access, deep-link headings, and Back to portfolio.
 - Verify `/json-formatter` redirects correctly, `/json-formatter/` returns HTTP success, direct refresh works, and its assets, localized metadata, local files, clipboard, and shared CV fallback work. Record maximum-size performance acceptance separately. Local preview does not establish these hosted results.
+- Verify both forms of `/case-converter/`, direct refresh, worker assets/CSP, localized metadata, all three mode groups, clipboard/download, Back/Forward and shared CV fallback. The case-specific input/result caps are 1/2 MiB UTF-8; the bounded preview must not shorten exports. Use synthetic text and record hosted acceptance separately from local Chromium checks.
 - Request a genuinely missing URL: require HTTP 404 and the localized missing-page UI. Vite preview's fallback does not prove hosted HTTP status.
 - After hosted checks pass, set production `siteInfo.toolsUrl` to `https://tools.example-portfolio.com` through the normal reviewed portfolio change/deployment process. Verify the header on the hosted portfolio.
 - Retain the previous working tools artifact. Roll back by verifying and republishing those bytes as a new destination commit, retaining the original source marker. Do not move tags or force-push publishing history.

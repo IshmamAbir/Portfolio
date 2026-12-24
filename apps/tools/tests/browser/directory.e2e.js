@@ -132,9 +132,10 @@ test("shared page framing and missing-page treatment", async ({ page }, testInfo
   expect(container.width).toBeCloseTo(width < 600 ? width - 40 : Math.min(1120, width - 64), 0);
   const columns = await page.locator(".tool-grid").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
   expect(columns).toBe(width < 600 ? 1 : width < 1280 ? 2 : 3);
-  await expect(page.locator("article a")).toHaveCount(1);
-  await expect(page.locator("article a")).toHaveAttribute("href", "/json-formatter/");
-  await expect(page.getByText(labels.status["coming-soon"], { exact: true })).toHaveCount(1);
+  await expect(page.locator("article a")).toHaveCount(2);
+  await expect(page.locator("article a").first()).toHaveAttribute("href", "/json-formatter/");
+  await expect(page.locator("article a").last()).toHaveAttribute("href", "/case-converter/");
+  await expect(page.getByText(labels.status["coming-soon"], { exact: true })).toHaveCount(0);
   await page.locator(".header-inner .wordmark").focus();
   await page.keyboard.press("Shift+Tab");
   await expect(page.locator(".skip-link")).toBeFocused();
@@ -158,10 +159,11 @@ test("directory, preferences, anchors, and real missing-page shell", async ({ pa
   await expect(page.locator(".v-application")).toHaveClass(new RegExp("v-theme--" + theme));
   await expect(page.locator("article")).toHaveCount(2);
   await expect(page.locator("article svg path")).toHaveCount(2);
-  await expect(page.locator("article a")).toHaveCount(1);
-  await expect(page.locator("article a")).toHaveAttribute("href", "/json-formatter/");
+  await expect(page.locator("article a")).toHaveCount(2);
+  await expect(page.locator("article a").first()).toHaveAttribute("href", "/json-formatter/");
+  await expect(page.locator("article a").last()).toHaveAttribute("href", "/case-converter/");
   await page.screenshot({ path: testInfo.outputPath("directory.png"), fullPage: true });
-  await expect(page.getByText(labels.status["coming-soon"], { exact: true })).toHaveCount(1);
+  await expect(page.getByText(labels.status["coming-soon"], { exact: true })).toHaveCount(0);
   await page.goto("/?direct#case-converter");
   await expect(page.locator("#case-converter")).toBeFocused();
   const other = locale === "en" ? "ja" : "en";

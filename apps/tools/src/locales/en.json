@@ -54,6 +54,42 @@
       "VALID": "Valid JSON.", "FORMATTED": "JSON formatted.", "MINIFIED": "JSON minified.", "COPIED": "Result copied.", "FILE_LOADED": "File opened. Choose an action to continue."
     }
   },
+  "case_converter": {
+    "title": "Case Converter",
+    "page_title": "Case Converter — Ishmam Abir Tools",
+    "description": "Change text case for writing, fun, and code in your browser.",
+    "back": "Back to tools",
+    "privacy": "Your text stays on this page. Nothing is uploaded or saved. Leaving or reloading clears it.",
+    "choose_mode": "Conversion style",
+    "groups": { "writing": "Writing", "fun": "Fun", "developer": "Developer" },
+    "modes": {
+      "upper": "Uppercase", "lower": "Lowercase", "sentence": "Sentence case", "capitalized": "Capitalize Each Word", "title": "Title Case",
+      "alternating": "Alternating case", "inverse": "Inverse case", "random": "Random case", "smallcaps": "Small caps",
+      "camel": "camelCase", "pascal": "PascalCase", "snake": "snake_case", "constant": "CONSTANT_CASE", "kebab": "kebab-case", "train": "Train-Case", "dot": "dot.case"
+    },
+    "sample_confirm": "Your current text will be replaced with sample data. Continue?",
+    "per_line": "Convert each line separately",
+    "per_line_help": "Use for lists or spreadsheet rows. Empty lines stay in place; alternating case starts again on each line.",
+    "sample": "Sample", "clear": "Clear", "convert": "Convert", "input": "Original text", "result": "Result", "copy": "Copy result", "download": "Download",
+    "bytes": "{count} bytes", "over_limit": "Over the 1 MiB input limit",
+    "preview_notice": "Large result: only a limited preview is shown. Copy and Download include the complete result.",
+    "limits": "Limits: 1 MiB UTF-8 input · 2 MiB result. Preview: 1,000 lines or 16,384 UTF-16 units.",
+    "help_title": "Examples and conversion rules",
+    "help": {
+      "examples": "hello_world-test → helloWorldTest (camelCase). XMLHttpRequest → xml_http_request (snake_case). a walk with the dog → A Walk with the Dog (Title Case).",
+      "writing": "Writing preserves spacing and punctuation. Sentence case uses punctuation and spaces as a basic guide; review abbreviations and names. Title Case uses basic English rules: a, an, and, as, at, but, by, for, from, in, nor, of, on, or, per, the, to, via, vs, with stay lowercase except as the first or last word on a line. It does not follow a named editorial guide. Names and acronyms may change.",
+      "developer": "Developer styles split separators, camel humps and acronyms. Digits and Japanese are kept; emoji and punctuation separate words. No translation or Unicode normalization is applied. Results are naming styles and may not be valid code identifiers.",
+      "fun": "Alternating starts lowercase and counts only letters with upper/lower forms. Random chooses per cased letter; another conversion may give the same result. Interface language and theme do not change conversion rules. Line endings become LF.",
+      "smallcaps": "Small caps replaces ASCII letters with Unicode symbols. q, s and x use ordinary lowercase. Appearance, search and screen-reader pronunciation can vary."
+    },
+    "messages": {
+      "PROCESSING": "Converting text…", "CONVERTED": "Text converted.", "NO_TEXT": "No convertible text. Try another style or input.", "COPIED": "Result copied.",
+      "INVALID_INPUT": "Enter text to convert.", "INVALID_OPTIONS": "Choose a supported conversion style and options.", "INVALID_UNICODE": "Text contains incomplete Unicode characters. Check the source and try again.",
+      "INPUT_TOO_LARGE": "Input exceeds the 1 MiB limit.", "OUTPUT_TOO_LARGE": "Result exceeds the 2 MiB limit. Try a smaller input or another style.",
+      "PROCESSING_FAILED": "Text conversion failed. Try again, or use a smaller input.",
+      "COPY_FAILED": "Copy failed. Select and copy the result manually.", "COPY_FAILED_PREVIEW": "Copy failed. Use Download for the complete result; the preview shows only part of it."
+    }
+  },
   "directory": {
     "eyebrow": "BUILT FOR EVERYDAY WORK",
     "title": "Tools & Software",

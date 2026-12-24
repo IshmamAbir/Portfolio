@@ -8,6 +8,7 @@ export default createRouter({
   routes: [
     { path: "/", name: "directory", component: ToolsDirectoryView },
     { path: "/json-formatter", name: "json-formatter", component: JsonFormatterView },
+    { path: "/case-converter", name: "case-converter", component: () => import("../features/case-converter/CaseConverterView.vue") },
     { path: "/:pathMatch(.*)*", name: "not-found", component: () => import("../views/NotFoundView.vue") },
   ],
   async scrollBehavior(to, from, savedPosition) {
