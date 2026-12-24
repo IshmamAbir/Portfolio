@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.2.0](https://github.com/IshmamAbir/Portfolio/compare/v2.1.0...v2.2.0) (2026-12-24)
+
+
+### Features
+
+* add browser-local JSON Formatter tool with shared toast feedback ([#22](https://github.com/IshmamAbir/Portfolio/issues/22)) ([f889dc3](https://github.com/IshmamAbir/Portfolio/commit/f889dc33faee3bdd33aa089d4943a855d2397f2a))
+* add persistent Go and Java profile tabs ([#19](https://github.com/IshmamAbir/Portfolio/issues/19)) ([c05a1b2](https://github.com/IshmamAbir/Portfolio/commit/c05a1b2a5754edda02598de18b8e7a9439bf557c))
+* add tools directory with shared portfolio shell ([#21](https://github.com/IshmamAbir/Portfolio/issues/21)) ([9523a53](https://github.com/IshmamAbir/Portfolio/commit/9523a533284650639bb336aa29cc7a44b4d6f2c6))
+* Implement browser-local Case Converter tool ([#23](https://github.com/IshmamAbir/Portfolio/issues/23)) ([66825d6](https://github.com/IshmamAbir/Portfolio/commit/66825d66ebcd128cc4e06ec5b8db5f85ed102314))
+
 ## [2.1.0](https://github.com/IshmamAbir/Portfolio/compare/v2.0.0...v2.1.0) (2026-12-17)
 
 
