@@ -26,6 +26,34 @@
     "pdf_error": "If the preview does not load, open the PDF directly.",
     "close": "Close"
   },
+  "json_formatter": {
+    "title": "JSON Formatter",
+    "page_title": "JSON Formatter — Ishmam Abir Tools",
+    "description": "Format and validate JSON in your browser.",
+    "back": "Back to tools",
+    "privacy": "Your JSON stays on this page. Nothing is uploaded or saved. Leaving or reloading clears it.",
+    "open": "Open file", "sample": "Sample", "clear": "Clear",
+    "indent": "Indentation", "spaces2": "2 spaces", "spaces4": "4 spaces", "tab": "Tab",
+    "format": "Format", "minify": "Minify", "validate": "Validate",
+    "input": "Input", "result": "Result", "copy": "Copy", "download": "Download",
+    "bytes": "{count} bytes",
+    "over_limit": "Over the 1 MiB input limit",
+    "preview_notice": "Large result: only a limited preview is shown. Copy and Download include the complete result.",
+    "limits": "Limits: 1 MiB input · 4 MiB result · 128 nested containers.",
+    "help": "Strict JSON only. Validation checks syntax; it does not check a schema or require unique keys. Numbers, member order, duplicate keys, and string escapes are preserved.",
+    "messages": {
+      "FILE_READING": "Reading file…",
+      "PROCESSING": "Processing JSON…",
+      "PROCESSING_FAILED": "JSON processing failed. Try again, or use a smaller input.",
+      "COPY_FAILED_PREVIEW": "Copy failed. Use Download for the complete result; the preview shows only part of it.",
+      "EMPTY_INPUT": "Enter JSON first.", "INVALID_JSON": "Enter valid, strict JSON. Check the syntax and Unicode characters.",
+      "INPUT_TOO_LARGE": "Input exceeds the 1 MiB limit.", "OUTPUT_TOO_LARGE": "Result exceeds the 4 MiB limit. Try Minify or a smaller input.",
+      "MAX_DEPTH_EXCEEDED": "JSON exceeds 128 nested containers.", "INVALID_OPTIONS": "Choose a supported action and indentation.",
+      "FILE_TOO_LARGE": "File exceeds the 1 MiB limit.", "FILE_READ_FAILED": "The file could not be read. Try opening it again.",
+      "INVALID_UTF8": "The file is not valid UTF-8. Save it as UTF-8 and try again.", "COPY_FAILED": "Copy failed. Select and copy the result manually.",
+      "VALID": "Valid JSON.", "FORMATTED": "JSON formatted.", "MINIFIED": "JSON minified.", "COPIED": "Result copied.", "FILE_LOADED": "File opened. Choose an action to continue."
+    }
+  },
   "directory": {
     "eyebrow": "BUILT FOR EVERYDAY WORK",
     "title": "Tools & Software",

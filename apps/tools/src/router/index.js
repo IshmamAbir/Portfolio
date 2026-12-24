@@ -1,11 +1,13 @@
 import { nextTick } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
 import ToolsDirectoryView from "../views/ToolsDirectoryView.vue";
+import JsonFormatterView from "../features/json-formatter/JsonFormatterView.vue";
 
 export default createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: "/", name: "directory", component: ToolsDirectoryView },
+    { path: "/json-formatter", name: "json-formatter", component: JsonFormatterView },
     { path: "/:pathMatch(.*)*", name: "not-found", component: () => import("../views/NotFoundView.vue") },
   ],
   async scrollBehavior(to, from, savedPosition) {

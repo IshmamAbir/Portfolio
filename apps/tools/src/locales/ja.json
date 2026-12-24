@@ -26,6 +26,34 @@
     "pdf_error": "プレビューが表示されない場合は、PDFを直接開いてください。",
     "close": "閉じる"
   },
+  "json_formatter": {
+    "title": "JSON整形ツール",
+    "page_title": "JSON整形ツール — Ishmam Abir Tools",
+    "description": "ブラウザーでJSONを整形し、文法を確認できます。",
+    "back": "ツール一覧に戻る",
+    "privacy": "JSONはこのページだけで使います。送信や保存はしません。ページを離れるか、再読み込みすると消えます。",
+    "open": "ファイルを開く", "sample": "サンプル", "clear": "クリア",
+    "indent": "字下げ", "spaces2": "スペース2つ", "spaces4": "スペース4つ", "tab": "タブ",
+    "format": "整形", "minify": "空白を減らす", "validate": "文法を確認",
+    "input": "入力", "result": "結果", "copy": "コピー", "download": "ダウンロード",
+    "bytes": "{count} バイト",
+    "over_limit": "入力が1 MiBの上限を超えています",
+    "preview_notice": "結果が大きいため、一部だけ表示しています。コピーとダウンロードでは、結果をすべて使えます。",
+    "limits": "上限：入力1 MiB・結果4 MiB・入れ子128段。",
+    "help": "通常のJSONだけ使えます。文法を確認しますが、スキーマやキーの重複は確認しません。数値、キーの順番と重複、文字列のエスケープは変えません。",
+    "messages": {
+      "FILE_READING": "ファイルを読んでいます…",
+      "PROCESSING": "JSONを処理しています…",
+      "PROCESSING_FAILED": "JSONを処理できませんでした。もう一度試すか、入力を短くしてください。",
+      "COPY_FAILED_PREVIEW": "コピーできませんでした。結果をすべて使うには、ダウンロードしてください。表示しているのは一部だけです。",
+      "EMPTY_INPUT": "JSONを入力してください。", "INVALID_JSON": "正しいJSONを入力してください。文法と文字を確認してください。",
+      "INPUT_TOO_LARGE": "入力が1 MiBの上限を超えています。", "OUTPUT_TOO_LARGE": "結果が4 MiBの上限を超えています。空白を減らすか、入力を短くしてください。",
+      "MAX_DEPTH_EXCEEDED": "JSONの入れ子が128段を超えています。", "INVALID_OPTIONS": "使える操作と字下げを選んでください。",
+      "FILE_TOO_LARGE": "ファイルが1 MiBの上限を超えています。", "FILE_READ_FAILED": "ファイルを読めませんでした。もう一度開いてください。",
+      "INVALID_UTF8": "ファイルが正しいUTF-8ではありません。UTF-8で保存して、もう一度開いてください。", "COPY_FAILED": "コピーできませんでした。結果を選んでコピーしてください。",
+      "VALID": "正しいJSONです。", "FORMATTED": "JSONを整形しました。", "MINIFIED": "JSONの空白を減らしました。", "COPIED": "結果をコピーしました。", "FILE_LOADED": "ファイルを開きました。次の操作を選んでください。"
+    }
+  },
   "directory": {
     "eyebrow": "毎日の作業を便利に",
     "title": "ツールとソフトウェア",

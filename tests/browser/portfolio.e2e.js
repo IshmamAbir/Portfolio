@@ -75,10 +75,10 @@ test("tools navigation supports hover, disclosure, keyboard and destination anch
   await expect(menu.locator("a")).toHaveCount(3);
   await expect(menu.getByRole("link", { name: labels.tools_menu.all, exact: true })).toHaveAttribute("href", toolsOrigin + "/");
   const shortcut = menu.locator("a").first();
-  await expect(shortcut).toHaveAttribute("href", toolsOrigin + "/#json-formatter");
+  await expect(shortcut).toHaveAttribute("href", toolsOrigin + "/json-formatter/");
   await shortcut.click();
-  await expect(page).toHaveURL(toolsOrigin + "/#json-formatter");
-  await expect(page.locator("#json-formatter")).toBeFocused();
+  await expect(page).toHaveURL(toolsOrigin + "/json-formatter/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
 test.afterEach(async ({ page }) => {

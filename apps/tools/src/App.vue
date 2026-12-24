@@ -36,9 +36,9 @@ export default {
     openCv(activator) { this.cvActivator = activator; this.cvLoaded = true; this.showCv = true; },
     toggleTheme() { const theme = this.dark ? "light" : "dark"; this.$vuetify.theme.change(theme); savePreference("tools-theme", theme); },
     updateMetadata() {
-      const missing = this.$route.name === "not-found";
-      document.title = this.$t(missing ? "missing.page_title" : "directory.page_title");
-      document.querySelector('meta[name="description"]')?.setAttribute("content", this.$t(missing ? "missing.description" : "directory.intro"));
+      const section = this.$route.name === "not-found" ? "missing" : this.$route.name === "json-formatter" ? "json_formatter" : "directory";
+      document.title = this.$t(section + ".page_title");
+      document.querySelector('meta[name="description"]')?.setAttribute("content", this.$t(section + (section === "directory" ? ".intro" : ".description")));
     },
   },
 };

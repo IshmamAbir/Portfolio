@@ -7,7 +7,7 @@ export const toolCatalog = Object.freeze([
     id: "json-formatter",
     name: { en: "JSON Formatter", ja: "JSON\u6574\u5f62\u30c4\u30fc\u30eb" },
     description: { en: "Format and minify JSON.", ja: "JSON\u3092\u898b\u3084\u3059\u304f\u6574\u3048\u305f\u308a\u3001\u77ed\u304f\u3057\u305f\u308a\u3057\u307e\u3059\u3002" },
-    iconPath: braces, status: "coming-soon", path: null,
+    iconPath: braces, status: "available", path: "/json-formatter/",
   },
   {
     id: "case-converter",
